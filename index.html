@@ -172,7 +172,7 @@ const msg=(t,cheer)=>{$("msgt").textContent=t;const m=$("msg");m.classList.remov
 const anim=(i,c)=>{const el=B.children[i];el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 function newGame(n){K.n=n;K.combo=0;const g=gen(n);K.p=g.p;K.sol=g.sol;K.v=g.p.slice();K.sel=-1;K.h=0;K.won=false;H=null;save();build();msg("Tocca una casella vuota, poi un numero.")}
 function build(){
-  G=geo(K.n);B.style.gridTemplateColumns=`repeat(${K.n},minmax(0,1fr))`;document.body.style.setProperty("--n",K.n);
+  G=geo(K.n);B.style.gridTemplateColumns=`repeat(${K.n},minmax(0,1fr))`;B.style.gridTemplateRows=`repeat(${K.n},minmax(0,1fr))`;document.body.style.setProperty("--n",K.n);
   B.innerHTML=[...Array(G.N)].map((_,i)=>{const r=G.r(i),c=G.c(i);let cl="c";
     cl+=c===K.n-1?" er":"";cl+=r===K.n-1?" eb":"";
     return`<div class="${cl}" data-i="${i}" role="gridcell"></div>`}).join("");
