@@ -56,6 +56,8 @@ main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px
 .wrap{position:relative}
 .c.tint{background:var(--tint)}.c.sel{background:var(--sel)}
 .c.shake{animation:shake .45s}.c.pop{animation:pop .45s}
+.c.uw{animation:uw .8s ease both}@keyframes uw{35%{background:#fff3bf;transform:scale(1.06)}}
+.c.wv{animation:wv .7s ease both}@keyframes wv{40%{background:#c49bff;color:#fff;transform:scale(1.12)}}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes pop{50%{transform:scale(1.3)}}
 #msg{min-height:54px;max-width:600px;width:100%;background:var(--card);border-radius:18px;padding:12px 18px;text-align:center;font-size:21px;font-weight:500;box-shadow:0 4px 0 #0002;display:flex;align-items:center;gap:10px;padding-left:8px}
@@ -162,6 +164,7 @@ const SND={
   no:()=>{tone(392,0,.16,"sine",.10);tone(311,.11,.24,"sine",.10)},
   hint:()=>[1568,2093,2637].forEach((f,k)=>tone(f,k*.07,.22,"triangle",.07)),
   win:()=>{[523.3,659.3,784,1046.5].forEach((f,k)=>tone(f,k*.12,.4,"triangle",.15));[523.3,659.3,784,1046.5].forEach(f=>tone(f,.55,1.1,"sine",.07));[2093,2637,3136,2637,3136].forEach((f,k)=>tone(f,.6+k*.09,.25,"sine",.04))},
+  unit:()=>[1046.5,1318.5,1568,2093].forEach((f,k)=>tone(f,k*.07,.35,"triangle",.08)),
   sticker:()=>[784,988,1175,1568,1976,2349].forEach((f,k)=>tone(f,k*.06,.3,"triangle",.07)),
   open:()=>[880,1175].forEach((f,k)=>tone(f,k*.06,.18,"sine",.06))
 };
@@ -191,17 +194,27 @@ function draw(){
   $("stars").textContent=K.stars;
 }
 const done=()=>K.v.every((x,k)=>x===K.sol[k]);
+function cascade(list,c,step,ms){list.forEach((i,k)=>{const el=B.children[i];el.classList.remove(c);void el.offsetWidth;el.style.animationDelay=k*step+"ms";el.classList.add(c)});setTimeout(()=>list.forEach(i=>{const el=B.children[i];if(el){el.classList.remove(c);el.style.animationDelay=""}}),list.length*step+ms)}
+function unitFx(i){
+  if(done())return;
+  const ks=G.units.map((u,k)=>k).filter(k=>G.units[k].includes(i)&&G.units[k].every(j=>K.v[j]===K.sol[j]));if(!ks.length)return;
+  const us=ks.map(k=>G.units[k]),name=["Riquadro finito!","Riga finita!","Colonna finita!"][ks[0]%3];
+  const d=k=>Math.abs(G.r(k)-G.r(i))+Math.abs(G.c(k)-G.c(i));
+  const set=[...new Set(us.flat())].sort((a,b)=>d(a)-d(b));
+  setTimeout(()=>{cascade(set,"uw",45,900);play("unit");msg(ks.length>1?"Che magia, più file insieme!":name,1)},120);
+}
+function finale(){const all=[...Array(G.N).keys()].sort((a,b)=>(G.r(a)+G.c(a))-(G.r(b)+G.c(b)));cascade(all,"wv",50,800);setTimeout(win,all.length*50+700)}
 function put(d){
   if(K.won)return;const i=K.sel;
   if(i<0||K.v[i]){msg("Prima tocca una casella vuota.");return}
   if(d!==K.sol[i]){K.combo=0;play("no");anim(i,"shake");msg(["Quasi! Prova un altro numero.","Non è lui. Riprova!","Guarda bene la riga e la colonna."][Math.random()*3|0]);return}
   K.v[i]=d;H=null;K.sel=-1;draw();anim(i,"pop");play("ok");K.combo++;save();
   msg(["Giusto!","Brava!","Perfetto!","Così si fa!","Magico!"][Math.random()*5|0],1);
-  if(done())setTimeout(win,450);
+  if(done())setTimeout(finale,300);else unitFx(i);
 }
 function hint(){
   if(K.won)return;
-  if(H){K.v[H.i]=H.d;K.h++;const i=H.i;play("ok");msg(`Era il ${H.d}!`);H=null;K.sel=-1;draw();anim(i,"pop");save();if(done())setTimeout(win,450);return}
+  if(H){K.v[H.i]=H.d;K.h++;const i=H.i;play("ok");msg(`Era il ${H.d}!`);H=null;K.sel=-1;draw();anim(i,"pop");save();if(done())setTimeout(finale,300);else unitFx(i);return}
   const s=step(K.v,G);if(!s)return;
   play("hint");
   H={...s,area:s.t==="hs"?s.u:G.peers[s.i]};K.sel=s.i;
