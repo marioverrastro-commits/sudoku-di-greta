@@ -160,6 +160,20 @@ body.hc .wrap{width:min(94vw,calc(100dvh - 454px),640px)}
 <div class="ov" id="shop" hidden role="dialog" aria-label="Armadio"><div class="card"><div class="sh"><h2>L'armadio dell'unicorno</h2><span class="w"><svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z" fill="#ffc21a" stroke="#e09b00" stroke-width="1.200" stroke-linejoin="round"/></svg><b id="sw"></b></span><button id="sclose" aria-label="Chiudi">×</button></div>
 <div class="pv"><svg id="spv" class="mas0" viewBox="0 0 64 66" aria-hidden="true"></svg><div><b id="sn"></b><button id="sbuy"></button></div></div>
 <div class="tabs"><button data-s="h">Testa</button><button data-s="g">Occhi</button><button data-s="b">Addosso</button></div><div class="its" id="its"></div></div></div>
+<style>
+#som .card{width:min(440px,100%);padding:14px 20px 20px;position:relative}
+#som .cx{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:28px;line-height:1}
+#som .mas{width:min(20vw,11vh,84px);display:block;margin:min(3vh,24px) auto 2px}
+#som h2{font-size:min(6.500vw,30px);margin:0 0 8px}
+#som .op{display:flex;justify-content:center;align-items:center;gap:.25em;font-size:min(12vw,8vh,58px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+#som .op output{min-width:1.7em;border-radius:.3em;background:var(--soft);border:4px solid #7048e8;padding:.02em .1em;min-height:1.25em}
+#som .op output.si{background:#2f9e44;border-color:#2f9e44;color:#fff}#som .op.shake{animation:shake .45s}
+#som #sa{min-height:2.700em;font-size:18px;line-height:1.35;margin:8px 0;display:grid;place-items:center}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:330px;margin:0 auto}
+.kp button{height:min(8.500vh,64px);border-radius:18px;background:var(--soft);font-size:30px;font-weight:700;display:grid;place-items:center;box-shadow:0 4px 0 #0002}.kp button:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.kp svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.kp .ok{background:#2f9e44;color:#fff}.kp .ok:disabled{opacity:.35}
+</style>
+<div class="ov" id="som" hidden role="dialog" aria-label="Addizione per avere l'aiuto"><div class="card"><button class="cx" id="sx" aria-label="Chiudi">×</button><svg class="mas" viewBox="0 0 64 64" aria-hidden="true"></svg><h2>Risolvi e ti aiuto!</h2><div class="op" id="sop"><span id="sq"></span><output id="so"></output></div><p id="sa" aria-live="polite"></p><div class="kp" id="kp"></div></div></div>
 <div class="ov" id="win" hidden><div class="card"><svg class="wuni mas" viewBox="0 0 64 64" aria-hidden="true"></svg><h2 id="wt">Brava Greta!</h2><div class="st" id="ws"></div><p id="wp"></p><div id="wstk"></div><button class="go" id="next">Ancora uno!</button></div></div>
 <div class="ov" id="album" hidden><div class="card"><h2>I miei adesivi</h2><div class="anav"><button id="aprev" aria-label="Album precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="an"></b><span id="ac"></span></div><button id="anext" aria-label="Album successivo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="ap"></p><div class="ag" id="ag"></div><button class="go" id="aclose">Chiudi</button></div></div>
 <div id="conf"></div>
@@ -378,6 +392,32 @@ function mission(){const n=got(),a=Math.floor(n/12),h=n-a*12;mSeen=mKey();$("ms"
   $("mis").hidden=false}
 const mCheck=()=>{if(mKey()!==mSeen)mission()};
 $("mgo").onclick=()=>{$("mis").hidden=true;if(!Object.keys(K.own||{}).length&&wallet()>=5)msg("Toccami: con le tue stelle puoi vestirmi!",1);play("open")};
+// === ADDIZIONE PER L'AIUTO === totale sempre da 2 a 99; K.som = somme gia risolte
+let SO=null;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function newSum(){const n=K.som||0;let a,b;
+  if(n<5){const t=rnd(5,20);a=rnd(1,t-1);b=t-a}                                   // si comincia entro il 20
+  else if(n<15){do{a=rnd(10,89);b=rnd(2,99-a)}while(a%10+b%10>9)}                 // fino a 99, senza riporto
+  else{const t=rnd(20,99);a=rnd(1,t-1);b=t-a}                                     // tutte, anche con il riporto
+  return{a,b,x:"",err:0,ok:false}}
+function sumUI(){$("sq").textContent=`${SO.a} + ${SO.b} =`;$("so").textContent=SO.x||"?";$("so").className=SO.ok?"si":"";$("kp").querySelector(".ok").disabled=!SO.x||SO.ok}
+function askSum(){SO=newSum();$("sa").textContent="Scrivi il risultato, poi tocca il segno verde.";sumUI();$("som").hidden=false;play("hint")}
+function sumTip(){const {a,b}=SO,A=a-a%10,B=b-b%10,u=a%10+b%10;
+  if(a<10&&b<10||!A&&!B)return `Parti da ${Math.max(a,b)} e conta avanti di ${Math.min(a,b)}.`;
+  if(A&&B)return `Prima le decine: ${A} + ${B} = ${A+B}. Poi le unità: ${a%10} + ${b%10} = ${u}. Ora mettile insieme!`;
+  return `Tieni da parte ${A+B}. Fai le unità: ${a%10} + ${b%10} = ${u}. Ora mettile insieme!`}
+function sumKey(k){if(!SO||SO.ok)return;
+  if(k==="del"){SO.x=SO.x.slice(0,-1);play("tap")}
+  else if(k==="ok"){if(!SO.x)return;
+    if(+SO.x===SO.a+SO.b){SO.ok=true;K.som=(K.som||0)+1;save();$("sa").textContent="Bravissima! Ecco il tuo aiuto.";sumUI();play("unit");const me=SO;setTimeout(()=>{if(SO!==me)return;SO=null;$("som").hidden=true;hint()},1100);return}
+    SO.err++;SO.x="";play("no");const o=$("sop");o.classList.remove("shake");void o.offsetWidth;o.classList.add("shake");
+    $("sa").textContent=SO.err<2?"Quasi! Riprova con calma.":sumTip()}
+  else{if(SO.x.length<2&&!(k==="0"&&!SO.x))SO.x+=k;play("tap")}
+  sumUI()}
+$("kp").innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join("")+'<button data-k="del" aria-label="Cancella"><svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-7-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="Conferma"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 6"/></svg></button>';
+$("kp").addEventListener("click",e=>{const b=e.target.closest("button");if(b)sumKey(b.dataset.k)});
+$("sx").onclick=()=>{SO=null;$("som").hidden=true;play("tap")};
+addEventListener("keydown",e=>{if($("som").hidden)return;if(/^[0-9]$/.test(e.key))sumKey(e.key);else if(e.key==="Backspace")sumKey("del");else if(e.key==="Enter"){e.preventDefault();sumKey("ok")}else if(e.key==="Escape")$("sx").click()});
 // === ARMADIO === le stelle spese (K.spent) non tolgono nulla ad album, gradi e coccarde
 const MASC="<g><circle cx=\"27\" cy=\"15\" r=\"6\" fill=\"#ff8fc7\"/><circle cx=\"20\" cy=\"22\" r=\"7\" fill=\"#c49bff\"/><circle cx=\"16\" cy=\"32\" r=\"7\" fill=\"#74c0fc\"/><circle cx=\"16\" cy=\"42\" r=\"7\" fill=\"#8ce99a\"/><circle cx=\"20\" cy=\"51\" r=\"6\" fill=\"#ffd43b\"/></g><path d=\"M22 60C18 46 19 28 29 20c7-5 15-4 19 2l9 12c2 4 0 8-4 8h-8c-2 6-4 12-5 18z\" fill=\"#fff\" stroke=\"#9775fa\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M33 19L44 2l-3 19z\" fill=\"#ffd43b\" stroke=\"#f59f00\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M36 15l5-2M38 10l4-1.5\" stroke=\"#f59f00\" stroke-width=\"1.5\"/><path d=\"M30 20l-3-10 8 7z\" fill=\"#fff\" stroke=\"#9775fa\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M40 28q3 3 6 0\" stroke=\"#3b2160\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"35\" r=\"3\" fill=\"#ffc9e3\"/><circle cx=\"53\" cy=\"37\" r=\"1.4\" fill=\"#9775fa\"/><g><circle cx=\"26\" cy=\"24\" r=\"5\" fill=\"#ff8fc7\"/><circle cx=\"23\" cy=\"33\" r=\"5\" fill=\"#c49bff\"/></g>";
 const DR=[{"id": "berretto", "s": "h", "n": "Berretto", "c": 5, "b": 0, "d": "<g transform=\"translate(27 20) rotate(-24) scale(.8)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-13 0C-13-13 13-13 13 0z\" fill=\"#ff5c5c\" /><path d=\"M4 0h18c0 4-8 5-18 3z\" fill=\"#d92f2f\" /><circle cx=\"0\" cy=\"-10\" r=\"1.8\" fill=\"#fff\"/></g></g>"},
@@ -458,7 +498,8 @@ B.addEventListener("pointerdown",e=>{const c=e.target.closest(".c");if(!c||K.won
   if(H&&H.i!==i)H=null;K.sel=i;
   if(K.p[i])msg("Questo numero c'era già.");else if(K.v[i])msg("Questo l'hai già trovato tu!");else if(!H)msg("Che numero ci va?");
   play("tap");draw()});
-$("hint").onclick=hint;
+// un conto per ogni aiuto; il secondo tocco, che rivela il numero, non ne chiede un altro
+$("hint").onclick=()=>{if(K.won||done())return;if(H)hint();else askSum()};
 $("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)put(+b.dataset.d)});
 document.querySelector(".size").addEventListener("click",e=>{const b=e.target.closest("button");if(b)newGame(+b.dataset.n)});
 $("next").onclick=()=>{if(due())return champion();$("win").hidden=true;newGame(K.n);mCheck()};
