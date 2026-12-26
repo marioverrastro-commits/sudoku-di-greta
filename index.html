@@ -74,8 +74,16 @@ main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px
 .tools .tool svg{width:28px;height:28px}
 .tools #hint{background:#ffd43b;color:#17324d}
 @media(max-width:520px){.wrap{width:min(94vw,calc(100dvh - 420px))}#pad .d{width:50px;height:58px;font-size:34px;border-radius:16px}#pad{gap:7px}.tools{gap:7px}.tools .tool{min-height:48px;font-size:17px;padding:0 13px}.size button{min-height:44px;font-size:17px;padding:0 14px}}
+#coc{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;height:40px;padding:0 6px;color:#fff;font-weight:600}#coc[hidden]{display:none}#coc svg{width:32px;height:40px;filter:drop-shadow(0 2px 0 #0003)}
+#coc .new{animation:pop .8s .2s both}
+body.hc .wrap{width:min(94vw,calc(100dvh - 454px),640px)}
+.wcoc{width:96px;height:120px;display:block;margin:4px auto;animation:pop .6s}
 .side{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:720px}
+@media(max-width:520px){body.hc .wrap{width:min(94vw,calc(100dvh - 462px))}}
+@media(max-width:520px) and (max-height:690px){main{gap:8px;padding:8px 10px}.side{gap:8px}#msg{font-size:17px;padding:4px 12px 4px 6px;min-height:50px}#msg .uni{width:42px;height:42px}#pad .d{width:46px;height:48px;font-size:30px}.tools .tool{min-height:42px;font-size:15px;padding:0 10px}.wrap{min-width:200px}#coc{height:34px}#coc svg{width:27px;height:34px}}
 @media (orientation:landscape) and (min-width:900px){
+  body.hc .wrap{width:min(calc(100dvh - 190px),640px)}
+  body.hc .side{gap:10px}body.hc #pad{gap:9px}body.hc #pad .d{aspect-ratio:1.5}
   main{display:grid;grid-template-columns:auto minmax(0,380px);grid-template-areas:"size size" "grid side";justify-content:center;align-items:center;gap:16px 34px}
   .size{grid-area:size;justify-self:center}.wrap{grid-area:grid;width:min(calc(100dvh - 190px),640px);min-width:260px}
   .side{grid-area:side}
@@ -91,7 +99,7 @@ main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px
   <div class="wrap"><div id="b" role="grid" aria-label="Griglia"></div><div id="lines" aria-hidden="true"></div></div>
   <div class="side"><div id="msg"><svg class="uni" viewBox="0 0 64 64" aria-hidden="true"><g><circle cx="27" cy="15" r="6" fill="#ff8fc7"/><circle cx="20" cy="22" r="7" fill="#c49bff"/><circle cx="16" cy="32" r="7" fill="#74c0fc"/><circle cx="16" cy="42" r="7" fill="#8ce99a"/><circle cx="20" cy="51" r="6" fill="#ffd43b"/></g><path d="M22 60C18 46 19 28 29 20c7-5 15-4 19 2l9 12c2 4 0 8-4 8h-8c-2 6-4 12-5 18z" fill="#fff" stroke="#9775fa" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 19L44 2l-3 19z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 15l5-2M38 10l4-1.5" stroke="#f59f00" stroke-width="1.5"/><path d="M30 20l-3-10 8 7z" fill="#fff" stroke="#9775fa" stroke-width="2" stroke-linejoin="round"/><path d="M40 28q3 3 6 0" stroke="#3b2160" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="35" r="3" fill="#ffc9e3"/><circle cx="53" cy="37" r="1.4" fill="#9775fa"/><g><circle cx="26" cy="24" r="5" fill="#ff8fc7"/><circle cx="23" cy="33" r="5" fill="#c49bff"/></g></svg><span id="msgt" aria-live="polite">Ciao Greta! Tocca una casella vuota, poi un numero.</span></div>
   <div id="pad"></div>
-  <div class="tools"><button class="tool" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>Aiuto</button><button class="tool" id="alb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M9 10l2 2 4-4"/></svg>Album</button><div class="tool" aria-label="Stelle" style="font-size:24px"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#ffc21a" stroke="#e09b00" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="stars">0</b></div></div></div>
+  <div class="tools"><button class="tool" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>Aiuto</button><button class="tool" id="alb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M9 10l2 2 4-4"/></svg>Album</button><div class="tool" aria-label="Stelle" style="font-size:24px"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#ffc21a" stroke="#e09b00" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="stars">0</b></div></div><button id="coc" hidden></button></div>
 </main>
 
 <style>
@@ -240,7 +248,7 @@ function draw(){
     el.classList.toggle("tint",H?tint.has(i):sel>=0&&!K.v[sel]&&i!==sel&&(G.r(i)===G.r(sel)||G.c(i)===G.c(sel)||G.b(i)===G.b(sel)));
     for(let d=1;d<=6;d++)el.classList.toggle("k"+d,v===d);
     el.textContent=v||""}
-  $("stars").textContent=K.stars;
+  $("stars").textContent=K.stars;drawCoc();
 }
 const done=()=>K.v.every((x,k)=>x===K.sol[k]);
 function cascade(list,c,step,ms){list.forEach((i,k)=>{const el=B.children[i];el.classList.remove(c);void el.offsetWidth;el.style.animationDelay=k*step+"ms";el.classList.add(c)});setTimeout(()=>list.forEach(i=>{const el=B.children[i];if(el){el.classList.remove(c);el.style.animationDelay=""}}),list.length*step+ms)}
@@ -276,7 +284,7 @@ function win(){
   $("ws").innerHTML=[0,1,2].map(k=>STAR(k<st)).join("");
   $("wt").textContent=["Brava Greta!","Grande Greta!","Magico!","Che brava!"][Math.random()*4|0];
   {const L=need(after+1)-K.stars;$("wp").textContent=after>before?(after%12===0?`Album "${albName(after/12-1)}" completo! Ora si apre: ${albName(after/12)}.`:"Hai vinto un adesivo nuovo!"):`${L===1?"Manca 1 stella":`Mancano ${L} stelle`} per il prossimo adesivo.`}
-  $("wstk").innerHTML=after>before?`<div class="stk ${ecl(after-1)}">${svg(after-1)}</div>`:"";
+  $("wstk").innerHTML=after>before?`<div class="stk ${ecl(after-1)}">${svg(after-1)}</div>`+(after%12===0?coc(after/12-1,"wcoc"):""):"";
   $("win").hidden=false;confetti();play("win");if(after>before)setTimeout(()=>play("sticker"),1300);
 }
 function confetti(){
@@ -285,6 +293,14 @@ function confetti(){
   c.innerHTML=[...Array(70)].map(()=>`<i style="left:${Math.random()*100}%;background:${col[Math.random()*6|0]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.6}s"></i>`).join("");
   setTimeout(()=>{c.innerHTML=""},4800);
 }
+// coccarde: una per ogni album completo
+const CC=[["#ff6fb5","#e03e8c"],["#37b24d","#1d7a33"],["#22b8cf","#0b7285"]],CE=[null,["#ffc53d","#c98a00"],["#bdeefc","#4aa8d8"],["#ff8fb0","#8b5cf6"]];
+const coc=(a,cl="")=>{const [x,y]=CE[Math.min(Math.floor(a/3),3)]||CC[a%3];let t="";for(let i=0;i<12;i++)t+=`<circle cx="${(20+13*Math.cos(i*Math.PI/6)).toFixed(1)}" cy="${(18+13*Math.sin(i*Math.PI/6)).toFixed(1)}" r="4.6" fill="${i%2?x:y}"/>`;
+  return `<svg class="${cl}" viewBox="0 0 40 50"><path d="M12 26L7 47l7-3 5 5 2-19zM28 26l5 21-7-3-5 5-2-19z" fill="${y}"/>${t}<circle cx="20" cy="18" r="13" fill="${x}"/><circle cx="20" cy="18" r="9.500" fill="#fff"/><text x="20" y="22.600" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">${a+1}</text></svg>`};
+let cseen=-1;
+function drawCoc(){const n=Math.floor(got()/12);if(n===cseen)return;const from=Math.max(0,n-7),b=$("coc");
+  b.hidden=!n;document.body.classList.toggle("hc",n>0);b.setAttribute("aria-label",n===1?"1 album completo":n+" album completi");
+  b.innerHTML=(from?`+${from}`:"")+[...Array(n-from)].map((_,k)=>coc(from+k,cseen>=0&&from+k>=cseen?"new":"")).join("");cseen=n}
 let pg=0;
 function album(p){
   const n=got(),cur=Math.floor(n/12),L=need(n+1)-K.stars;pg=Math.max(0,Math.min(cur+1,p));
@@ -295,6 +311,7 @@ function album(p){
   $("aprev").disabled=pg===0;$("anext").disabled=pg>cur;
   $("album").hidden=false;
 }
+$("coc").onclick=()=>{album(Math.max(0,Math.floor(got()/12)-1));play("open")};
 $("aprev").onclick=()=>{album(pg-1);play("tap")};$("anext").onclick=()=>{album(pg+1);play("tap")};
 B.addEventListener("pointerdown",e=>{const c=e.target.closest(".c");if(!c||K.won)return;const i=+c.dataset.i;
   if(H&&H.i!==i)H=null;K.sel=i;
