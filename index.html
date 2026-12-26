@@ -130,6 +130,22 @@ body.hc .wrap{width:min(94vw,calc(100dvh - 454px),640px)}
 <div class="ov" id="win" hidden><div class="card"><svg class="wuni" viewBox="0 0 64 64" aria-hidden="true"><g><circle cx="27" cy="15" r="6" fill="#ff8fc7"/><circle cx="20" cy="22" r="7" fill="#c49bff"/><circle cx="16" cy="32" r="7" fill="#74c0fc"/><circle cx="16" cy="42" r="7" fill="#8ce99a"/><circle cx="20" cy="51" r="6" fill="#ffd43b"/></g><path d="M22 60C18 46 19 28 29 20c7-5 15-4 19 2l9 12c2 4 0 8-4 8h-8c-2 6-4 12-5 18z" fill="#fff" stroke="#9775fa" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 19L44 2l-3 19z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 15l5-2M38 10l4-1.5" stroke="#f59f00" stroke-width="1.5"/><path d="M30 20l-3-10 8 7z" fill="#fff" stroke="#9775fa" stroke-width="2" stroke-linejoin="round"/><path d="M40 28q3 3 6 0" stroke="#3b2160" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="35" r="3" fill="#ffc9e3"/><circle cx="53" cy="37" r="1.4" fill="#9775fa"/><g><circle cx="26" cy="24" r="5" fill="#ff8fc7"/><circle cx="23" cy="33" r="5" fill="#c49bff"/></g></svg><h2 id="wt">Brava Greta!</h2><div class="st" id="ws"></div><p id="wp"></p><div id="wstk"></div><button class="go" id="next">Ancora uno!</button></div></div>
 <div class="ov" id="album" hidden><div class="card"><h2>I miei adesivi</h2><div class="anav"><button id="aprev" aria-label="Album precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="an"></b><span id="ac"></span></div><button id="anext" aria-label="Album successivo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="ap"></p><div class="ag" id="ag"></div><button class="go" id="aclose">Chiudi</button></div></div>
 <div id="conf"></div>
+<style>
+#champ{position:fixed;inset:0;z-index:40;background:linear-gradient(#2a1458,#7a3fd0);color:#fff;display:grid;place-items:center;text-align:center;overflow:hidden;padding:20px}
+#champ[hidden]{display:none}#champ canvas{position:absolute;inset:0;width:100%;height:100%}
+#champ>div{position:relative;max-width:900px}#champ>div[hidden]{display:none}
+#champ .cup{width:min(38vw,24vh,220px);display:block;margin:0 auto 10px;animation:pop .8s}
+#champ .big{font-size:min(11.6vw,120px);line-height:1;font-weight:700;color:#ffd75e;text-shadow:0 .05em 0 #0006;animation:blk .9s ease-in-out infinite}
+@keyframes blk{0%,45%{opacity:1;transform:scale(1.04)}60%,85%{opacity:.12;transform:scale(1)}}
+#champ .sub{font-size:min(6vw,34px);font-weight:500;margin:14px 0 0}
+#champ .q{font-size:min(10vw,84px);line-height:1.1;font-weight:700;margin:12px 0 28px;text-shadow:0 .05em 0 #0004;text-wrap:balance}
+#champ .m{width:min(36vw,26vh,230px);display:block;margin:0 auto;animation:hop 1.2s infinite}
+#champ button{min-height:74px;padding:0 44px;border-radius:99px;background:#ffd43b;color:#17324d;font-size:min(7.5vw,34px);font-weight:700;box-shadow:0 7px 0 #0005}
+#coc .cup1{width:36px}
+</style>
+<div id="champ" hidden role="dialog" aria-label="Campionato vinto"><canvas id="fw"></canvas>
+<div id="ch1"><span id="chcup"></span><div class="big">CAMPIONESSA!</div><p class="sub" id="chs"></p></div>
+<div id="ch2" hidden><svg class="m" viewBox="0 0 64 64" aria-hidden="true"><g><circle cx="27" cy="15" r="6" fill="#ff8fc7"/><circle cx="20" cy="22" r="7" fill="#c49bff"/><circle cx="16" cy="32" r="7" fill="#74c0fc"/><circle cx="16" cy="42" r="7" fill="#8ce99a"/><circle cx="20" cy="51" r="6" fill="#ffd43b"/></g><path d="M22 60C18 46 19 28 29 20c7-5 15-4 19 2l9 12c2 4 0 8-4 8h-8c-2 6-4 12-5 18z" fill="#fff" stroke="#9775fa" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 19L44 2l-3 19z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 15l5-2M38 10l4-1.5" stroke="#f59f00" stroke-width="1.5"/><path d="M30 20l-3-10 8 7z" fill="#fff" stroke="#9775fa" stroke-width="2" stroke-linejoin="round"/><path d="M40 28q3 3 6 0" stroke="#3b2160" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="35" r="3" fill="#ffc9e3"/><circle cx="53" cy="37" r="1.4" fill="#9775fa"/><g><circle cx="26" cy="24" r="5" fill="#ff8fc7"/><circle cx="23" cy="33" r="5" fill="#c49bff"/></g></svg><p class="q">Sei pronta per un nuovo campionato?</p><button id="chgo">Sono pronta!</button></div></div>
 
 <script>
 {
@@ -215,15 +231,30 @@ function unlock(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050
 for(const ev of["touchend","click","keydown"])addEventListener(ev,unlock,true);
 function tone(f,t0,dur,type,vol,r){const a=ac();if(!a)return;if(a.state!=="running"&&!r){a.resume().then(()=>tone(f,t0,dur,type,vol,1)).catch(()=>{});return}const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 const SCALE=[523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5,1568,1760];
+// scivolata di tono (fischietto a coulisse, molla, bolla)
+function slide(f1,f2,t0,d,type,vol,vib){const a=ac();if(!a||a.state!=="running")return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=f1*.09;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.015);g.gain.setValueAtTime(vol||.12,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+// scorreggia: [durata, tono iniziale, tono finale, borbottio al secondo]
+const FART=[[.55,115,62,26],[.28,165,105,34],[1,88,50,17],[.75,82,150,22]];let lastF=-1;
+function fart(k){const a=ac();if(!a||a.state!=="running")return;if(k===undefined){do k=Math.random()*FART.length|0;while(k===lastF);lastF=k}
+  const [d,f1,f2,w]=FART[k],R=a.sampleRate,L=R*d|0,b=a.createBuffer(1,L,R),x=b.getChannelData(0);let ph=0,wp=0,j=0,jt=0,lp=0;
+  for(let i=0;i<L;i++){const q=i/L;if(i%700===0)jt=(Math.random()-.5)*.34;j+=(jt-j)*.004;
+    ph+=(f1+(f2-f1)*q)*(1+j)/R;wp+=w*(1+j*1.5)*(1-.35*q)/R;
+    const p=ph%1,pulse=Math.exp(-p*5)*2-.55,flap=.35+.65*Math.pow(.5+.5*Math.sin(wp*6.283),1.6);
+    const y=(pulse+(Math.random()*2-1)*.22*Math.exp(-p*3))*flap*Math.min(1,q*30)*Math.min(1,(1-q)*7);lp+=(y-lp)*.17;x[i]=lp}
+  let m=0;for(const v of x)m=Math.max(m,Math.abs(v));const n=a.createBufferSource(),g=a.createGain();n.buffer=b;g.gain.value=.55/(m||1);n.connect(g).connect(a.destination);n.start()}
 const SND={
-  tap:()=>tone(1400,0,.05,"sine",.03),
+  tap:()=>slide(420,900,0,.07,"sine",.07),
   ok:()=>{const f=SCALE[Math.min(K.combo,SCALE.length-1)];tone(f,0,.35,"triangle",.16);tone(f*2,.05,.25,"sine",.05)},
-  no:()=>{tone(392,0,.16,"sine",.10);tone(311,.11,.24,"sine",.10)},
-  hint:()=>[1568,2093,2637].forEach((f,k)=>tone(f,k*.07,.22,"triangle",.07)),
+  no:()=>fart(),
+  hint:()=>{slide(500,1300,0,.32,"sine",.1);slide(1300,850,.34,.2,"sine",.09)},
   win:()=>{[523.3,659.3,784,1046.5].forEach((f,k)=>tone(f,k*.12,.4,"triangle",.15));[523.3,659.3,784,1046.5].forEach(f=>tone(f,.55,1.1,"sine",.07));[2093,2637,3136,2637,3136].forEach((f,k)=>tone(f,.6+k*.09,.25,"sine",.04))},
-  unit:()=>[1046.5,1318.5,1568,2093].forEach((f,k)=>tone(f,k*.07,.35,"triangle",.08)),
-  sticker:()=>[784,988,1175,1568,1976,2349].forEach((f,k)=>tone(f,k*.06,.3,"triangle",.07)),
-  open:()=>[880,1175].forEach((f,k)=>tone(f,k*.06,.18,"sine",.06))
+  unit:()=>{[0,.13,.26].forEach((t,k)=>slide(260+k*110,620+k*200,t,.16,"triangle",.13,18));tone(1568,.44,.4,"triangle",.09)},
+  sticker:()=>{slide(350,1900,0,.55,"sine",.1);[1568,1976,2349].forEach((f,k)=>tone(f,.58+k*.08,.3,"triangle",.08))},
+  boom:()=>{const a=ac();if(!a||a.state!=="running")return;const t=a.currentTime,L=a.sampleRate*.5|0,b=a.createBuffer(1,L,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3);const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=b;f.type="lowpass";f.frequency.value=650;g.gain.value=.22;n.connect(f).connect(g).connect(a.destination);n.start(t)},
+  champ:()=>{[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.08,.16],[698,1.26,.16],[784,1.44,.5],[698,1.98,.16],[784,2.16,.16],[1047,2.34,1.1]].forEach(([f,t,d])=>{tone(f,t,d+.12,"triangle",.14);tone(f*1.5,t,d+.1,"sine",.05)})},
+  open:()=>{slide(300,780,0,.14,"sine",.1);slide(780,520,.15,.1,"sine",.07)}
 };
 const play=k=>{if(K.snd)SND[k]()};
 let G,H=null;
@@ -264,7 +295,7 @@ function finale(){const all=[...Array(G.N).keys()].sort((a,b)=>(G.r(a)+G.c(a))-(
 function put(d){
   if(K.won)return;const i=K.sel;
   if(i<0||K.v[i]){msg("Prima tocca una casella vuota.");return}
-  if(d!==K.sol[i]){K.combo=0;play("no");anim(i,"shake");msg(["Quasi! Prova un altro numero.","Non è lui. Riprova!","Guarda bene la riga e la colonna."][Math.random()*3|0]);return}
+  if(d!==K.sol[i]){K.combo=0;play("no");anim(i,"shake");msg(["Ops, che puzza! Prova un altro numero.","Prrr! Non è lui. Riprova!","Chi è stato? Guarda bene la riga e la colonna.","Quasi! Prova un altro numero."][Math.random()*4|0]);return}
   K.v[i]=d;H=null;K.sel=-1;draw();anim(i,"pop");play("ok");K.combo++;save();
   msg(["Giusto!","Brava!","Perfetto!","Così si fa!","Magico!"][Math.random()*5|0],1);
   if(done())setTimeout(finale,300);else unitFx(i);
@@ -283,9 +314,9 @@ function win(){
   const after=got();
   $("ws").innerHTML=[0,1,2].map(k=>STAR(k<st)).join("");
   $("wt").textContent=["Brava Greta!","Grande Greta!","Magico!","Che brava!"][Math.random()*4|0];
-  {const L=need(after+1)-K.stars;$("wp").textContent=after>before?(after%12===0?`Album "${albName(after/12-1)}" completo! Ora si apre: ${albName(after/12)}.`:"Hai vinto un adesivo nuovo!"):`${L===1?"Manca 1 stella":`Mancano ${L} stelle`} per il prossimo adesivo.`}
+  {const L=need(after+1)-K.stars;$("wp").textContent=after>before?(after%36===0?"Hai finito anche l'ultimo album! Preparati alla festa...":after%12===0?`Album "${albName(after/12-1)}" completo! Ora si apre: ${albName(after/12)}.`:"Hai vinto un adesivo nuovo!"):`${L===1?"Manca 1 stella":`Mancano ${L} stelle`} per il prossimo adesivo.`}
   $("wstk").innerHTML=after>before?`<div class="stk ${ecl(after-1)}">${svg(after-1)}</div>`+(after%12===0?coc(after/12-1,"wcoc"):""):"";
-  $("win").hidden=false;confetti();play("win");if(after>before)setTimeout(()=>play("sticker"),1300);
+  $("win").hidden=false;if(due()){const id=K.games;setTimeout(()=>{if(K.won&&K.games===id&&due())champion()},4500)}confetti();play("win");if(after>before)setTimeout(()=>play("sticker"),1300);
 }
 function confetti(){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -296,11 +327,38 @@ function confetti(){
 // coccarde: una per ogni album completo
 const CC=[["#ff6fb5","#e03e8c"],["#37b24d","#1d7a33"],["#22b8cf","#0b7285"]],CE=[null,["#ffc53d","#c98a00"],["#bdeefc","#4aa8d8"],["#ff8fb0","#8b5cf6"]];
 const coc=(a,cl="")=>{const [x,y]=CE[Math.min(Math.floor(a/3),3)]||CC[a%3];let t="";for(let i=0;i<12;i++)t+=`<circle cx="${(20+13*Math.cos(i*Math.PI/6)).toFixed(1)}" cy="${(18+13*Math.sin(i*Math.PI/6)).toFixed(1)}" r="4.6" fill="${i%2?x:y}"/>`;
-  return `<svg class="${cl}" viewBox="0 0 40 50"><path d="M12 26L7 47l7-3 5 5 2-19zM28 26l5 21-7-3-5 5-2-19z" fill="${y}"/>${t}<circle cx="20" cy="18" r="13" fill="${x}"/><circle cx="20" cy="18" r="9.500" fill="#fff"/><text x="20" y="22.600" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">${a+1}</text></svg>`};
-let cseen=-1;
-function drawCoc(){const n=Math.floor(got()/12);if(n===cseen)return;const from=Math.max(0,n-7),b=$("coc");
-  b.hidden=!n;document.body.classList.toggle("hc",n>0);b.setAttribute("aria-label",n===1?"1 album completo":n+" album completi");
-  b.innerHTML=(from?`+${from}`:"")+[...Array(n-from)].map((_,k)=>coc(from+k,cseen>=0&&from+k>=cseen?"new":"")).join("");cseen=n}
+  return `<svg class="${cl}" viewBox="0 0 40 50"><path d="M12 26L7 47l7-3 5 5 2-19zM28 26l5 21-7-3-5 5-2-19z" fill="${y}"/>${t}<circle cx="20" cy="18" r="13" fill="${x}"/><circle cx="20" cy="18" r="9.500" fill="#fff"/><text x="20" y="22.600" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">${a%3+1}</text></svg>`};
+const cup=(n,cl)=>`<svg class="${cl}" viewBox="0 0 40 50"><path d="M9 10H3c-1 9 3 14 9 15M31 10h6c1 9-3 14-9 15" fill="none" stroke="#e09b00" stroke-width="3.5"/><path d="M8 5h24v12c0 9-5 14-12 14S8 26 8 17z" fill="#ffc53d" stroke="#c98a00" stroke-width="2"/><path d="M18 31h4v7h-4zM11 38h18v7H11z" fill="#e09b00"/><text x="20" y="22.500" text-anchor="middle" font-size="14" font-weight="700" fill="#5c3b00">${n}</text></svg>`;
+// un campionato = 3 album (3 coccarde); K.ch = campionati gia festeggiati
+let cseen=null;
+const won3=()=>Math.floor(got()/36);
+function drawCoc(){const n=Math.floor(got()/12),ch=Math.min(K.ch||0,won3()),key=ch+"/"+n;if(key===cseen)return;const old=cseen===null?n:+cseen.split("/")[1],from=Math.max(ch*3,n-6),b=$("coc");
+  b.hidden=!n;document.body.classList.toggle("hc",n>0);const k=n-ch*3;b.setAttribute("aria-label",`Campionati vinti: ${ch}. Coccarde: ${k} su 3`);
+  b.innerHTML=(ch?cup(ch,"cup1"):"")+[...Array(n-from)].map((_,j)=>coc(from+j,from+j>=old?"new":"")).join("");cseen=key}
+// festa del campionato
+let chT=[],chOn=false,fwId=0;
+function fireworks(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("fw"),x=c.getContext("2d"),id=++fwId,d=Math.min(2,devicePixelRatio||1);let P=[],R=[],last=0,prev=performance.now();
+  const col=["#ffd43b","#ff6b9d","#6cc0ff","#8ce99a","#c49bff","#ff922b","#ffffff"];
+  (function f(t){if(id!==fwId)return;const w=innerWidth,h=innerHeight;if(c.width!==(w*d|0)||c.height!==(h*d|0)){c.width=w*d|0;c.height=h*d|0}
+    const dt=Math.min(.04,Math.max(0,(t-prev)/1000));prev=t;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+    if(t-last>330){last=t;R.push({x:w*(.12+Math.random()*.76),y:h,ty:h*(.1+Math.random()*.4),c:col[Math.random()*7|0]})}
+    R=R.filter(r=>{r.y-=h*1.1*dt;x.fillStyle=r.c;x.fillRect(r.x-2,r.y,4,16);if(r.y>r.ty)return true;
+      const N=90,v=Math.min(w,h)*.42;for(let i=0;i<N;i++){const a=i/N*6.283,s=v*[1,.68,.38][i%3]*(.85+Math.random()*.3);P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:i%3===1?"#fff":r.c})}play("boom");return false});
+    P=P.filter(p=>{p.l-=dt*.62;if(p.l<=0)return false;p.vx*=1-1.5*dt;p.vy=p.vy*(1-1.5*dt)+90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2+3.2*p.l,0,6.3);x.fill();return true});x.globalAlpha=1;
+    requestAnimationFrame(f)})(prev)}
+let chDemo=false;
+function champion(demo){
+  if(chOn)return;chOn=true;chDemo=!!demo;$("win").hidden=true;$("album").hidden=true;
+  const n=demo?(K.ch||0)+1:won3();$("chcup").innerHTML=cup(n,"cup");$("chs").textContent=n===1?"Hai completato tutti gli album!":`Hai vinto ${n} campionati!`;
+  $("ch1").hidden=false;$("ch2").hidden=true;$("champ").hidden=false;fireworks();play("champ");
+  chT=[setTimeout(()=>play("champ"),4200),setTimeout(()=>{$("ch1").hidden=true;$("ch2").hidden=false;play("open")},8500),setTimeout(()=>{if(chOn)fwId++;$("fw").getContext("2d").clearRect(0,0,9999,9999)},11500)];
+}
+$("chgo").onclick=()=>{chT.forEach(clearTimeout);fwId++;chOn=false;$("champ").hidden=true;
+  if(chDemo){draw();return}
+  K.ch=won3();save();newGame(K.n);play("open")};
+const due=()=>won3()>(K.ch||0);
 let pg=0;
 function album(p){
   const n=got(),cur=Math.floor(n/12),L=need(n+1)-K.stars;pg=Math.max(0,Math.min(cur+1,p));
@@ -320,12 +378,13 @@ B.addEventListener("pointerdown",e=>{const c=e.target.closest(".c");if(!c||K.won
 $("hint").onclick=hint;
 $("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)put(+b.dataset.d)});
 document.querySelector(".size").addEventListener("click",e=>{const b=e.target.closest("button");if(b)newGame(+b.dataset.n)});
-$("next").onclick=()=>{$("win").hidden=true;newGame(K.n)};
+$("next").onclick=()=>{if(due())return champion();$("win").hidden=true;newGame(K.n)};
 $("alb").onclick=()=>{album(Math.floor(got()/12));play("open")};
 const sndUI=()=>{$("snd").classList.toggle("off",!K.snd);$("snd").setAttribute("aria-pressed",K.snd)};sndUI();
 $("snd").onclick=()=>{K.snd=!K.snd;sndUI();save();if(K.snd)SND.ok()};$("aclose").onclick=()=>{$("album").hidden=true};
 
-function start(d){if(d&&d.K)K=d.K;if(!K.sol||K.won)newGame(K.n||4);else build()}
+function start(d){if(d&&d.K)K=d.K;if(!K.sol||K.won)newGame(K.n||4);else build();if(location.hash==="#prova")champion(1);else if(due())champion()}
+addEventListener("hashchange",()=>{if(location.hash==="#prova")champion(1)});
 window.claude?.hot?.snapshot(()=>({K}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
