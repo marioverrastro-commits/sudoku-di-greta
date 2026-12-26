@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Il Sudoku magico di Simone</title>
+<meta name="claude:search" content="Un Sudoku per bambini delle elementari ambientato in una scuola di magia dove si gioca a pallone e si nuota, in nero e azzurro. Griglie 4×4 e 6×6, un draghetto con la sciarpa che incoraggia, errori gentili e aiuti semplici. Ogni schema finito fa volare in porta un pallone alato e regala stelle, con cui si sale di grado e si completa un album di 12 figurine.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku di Simone">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f5e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:#0b1f5e;--card:light-dark(#fff,#14234f);--ink:light-dark(#0c1736,#eef4ff);--soft:light-dark(#e6f0ff,#22366f);--line:light-dark(#cfdcf2,#3a5191);--sel:light-dark(#ffd75e,#8a6500);--tint:light-dark(#e2f1ff,#20407c);--acc:light-dark(#0b5cd6,#8cc6ff);
+--d1:light-dark(#e03131,#ff8a8a);--d2:light-dark(#1971c2,#7cc0ff);--d3:light-dark(#2b8a3e,#69db7c);--d4:light-dark(#e8590c,#ffa94d);--d5:light-dark(#862e9c,#e599f7);--d6:light-dark(#c2255c,#faa2c1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font:18px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sel);outline-offset:2px}
+.k1{color:var(--d1)}.k2{color:var(--d2)}.k3{color:var(--d3)}.k4{color:var(--d4)}.k5{color:var(--d5)}.k6{color:var(--d6)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#snd{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:#ffffff40;color:#fff;display:grid;place-items:center}
+#snd svg{width:26px;height:26px}#snd .x{display:none}#snd.off .w{display:none}#snd.off .x{display:inline}#snd.off{opacity:.7}
+.top{position:relative;display:flex;align-items:center;gap:10px;max-width:1000px;margin:0 auto;padding:10px 14px 0}
+h1{flex:1;text-align:center;margin:0 56px;font-size:clamp(19px,5.3vw,54px);white-space:nowrap;line-height:1.05;font-weight:700;color:#fff;text-shadow:0 3px 0 #050a1f,0 0 14px #3f8cff}
+h1 span{display:inline-block}
+@media(max-width:520px){h1{margin:0;font-size:min(7vw,34px)}#snd{top:calc(100% + 12px);transform:none;right:6px;width:40px;height:40px}#snd svg{width:22px;height:22px}}
+#bg{position:fixed;left:0;right:0;bottom:0;width:100%;height:46vh;z-index:-1}
+#sky{position:fixed;inset:0;z-index:-2;pointer-events:none}#sky i{position:absolute;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}
+html{background:linear-gradient(#070d26,#12308f 62%,#2360d8) fixed #0b1f5e;min-height:100%}.top,main{isolation:isolate}
+</style>
+<div id="sky" aria-hidden="true"></div><svg id="bg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 330C200 260 380 300 560 280s420-30 640 30v110H0z" fill="#0d2a78"/><g fill="#0a1d57"><path d="M90 340V190h20v-14h16v14h18v-14h16v14h20v150zM80 190l55-90 55 90zM200 340V240h170v100zM250 240V120h60v120zM240 120l40-80 40 80zM380 340V210h50v130zM372 210l33-66 33 66z"/><path d="M820 340V200h54v140zM812 200l35-76 35 76zM880 340v-90h150v90zM1030 340V160h64v180zM1020 160l42-92 42 92z"/></g><g fill="#ffd977"><path d="M128 230a8 8 0 0 1 16 0v18h-16zM272 160a8 8 0 0 1 16 0v18h-16zM225 280a8 8 0 0 1 16 0v18h-16zM300 280a8 8 0 0 1 16 0v18h-16zM398 250a7 7 0 0 1 14 0v16h-14zM840 240a7 7 0 0 1 14 0v16h-14zM920 280a8 8 0 0 1 16 0v18h-16zM980 280a8 8 0 0 1 16 0v18h-16zM1054 210a8 8 0 0 1 16 0v18h-16z"/></g><path d="M0 340h1200v80H0z" fill="#12803f"/><path d="M0 340h150v80H0zM300 340h150v80H300zM600 340h150v80H600zM900 340h150v80H900z" fill="#179150"/><path d="M0 344h1200" stroke="#fff" stroke-width="4" opacity=".7"/></svg>
+<div class="top">
+  <h1 id="title">Il Sudoku magico di Simone</h1>
+  <button id="snd" aria-label="Suoni" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+</div>
+
+
+<style>
+main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 14px 12px}
+.size{display:flex;gap:10px}
+.size button{min-height:50px;padding:0 24px;border-radius:999px;background:#ffffff40;color:#fff;font-size:21px;font-weight:600}
+.size button.cur{background:var(--card);color:var(--acc);box-shadow:0 4px 0 #0002}
+.wrap{width:min(94vw,calc(100dvh - 400px),640px);min-width:220px;aspect-ratio:1;container-type:inline-size}
+#b{display:grid;width:100%;height:100%;background:var(--card);border:5px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 #0002}
+.c{display:grid;place-items:center;border-right:2px solid var(--line);border-bottom:2px solid var(--line);font-size:calc(56cqw / var(--n));font-weight:600;line-height:1;cursor:pointer;transition:background .15s}
+.c.er{border-right:0}.c.eb{border-bottom:0}
+#lines{position:absolute;inset:5px;pointer-events:none;z-index:2}
+#lines i{position:absolute;background:var(--ink);border-radius:2px}
+#lines i.v{top:-1px;bottom:-1px;width:5px;transform:translateX(-50%)}
+#lines i.h{left:-1px;right:-1px;height:5px;transform:translateY(-50%)}
+.wrap{position:relative}
+.c.tint{background:var(--tint)}.c.sel{background:var(--sel)}
+.c.shake{animation:shake .45s}.c.pop{animation:pop .45s}
+.c.uw{animation:uw .8s ease both}@keyframes uw{35%{background:#fff3bf;transform:scale(1.06)}}
+.c.wv{animation:wv .7s ease both}@keyframes wv{40%{background:#1f7dff;color:#fff;transform:scale(1.12)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{50%{transform:scale(1.3)}}
+#msg{min-height:54px;max-width:600px;width:100%;background:var(--card);border-radius:18px;padding:12px 18px;text-align:center;font-size:21px;font-weight:500;box-shadow:0 4px 0 #0002;display:flex;align-items:center;gap:10px;padding-left:8px}
+#msg .uni{width:58px;height:58px;flex:none}#msg span{flex:1}
+#msg.cheer .uni{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-10px) rotate(-6deg)}}
+#pad{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:720px}
+#pad .d{width:74px;height:74px;border-radius:24px;background:var(--card);font-size:46px;font-weight:700;box-shadow:0 5px 0 #0003}
+.tools button:active,#pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #0003}
+#pad .br{flex-basis:100%;height:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tools .tool{min-height:54px;padding:0 22px;border-radius:999px;background:var(--card);font-size:21px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 5px 0 #0003}
+.tools .tool svg{width:28px;height:28px}
+.tools #hint{background:#ffd43b;color:#17324d}
+@media(max-width:520px){.wrap{width:min(94vw,calc(100dvh - 420px))}#pad .d{width:50px;height:58px;font-size:34px;border-radius:16px}#pad{gap:7px}.tools{gap:7px}.tools .tool{min-height:48px;font-size:17px;padding:0 13px}.size button{min-height:44px;font-size:17px;padding:0 14px}}
+.tools #alb.nuovo{animation:alb 1s ease-in-out infinite}@keyframes alb{0%,45%{background:#ff3d7f;color:#fff;transform:scale(1.07);box-shadow:0 5px 0 #0003,0 0 0 5px #ffd43b}60%,90%{background:var(--card);color:var(--ink);transform:none;box-shadow:0 5px 0 #0003,0 0 0 0 #ffd43b00}}
+.ag .nw{animation:pop .7s .25s 2 both;box-shadow:0 0 0 4px #ff3d7f}
+#coc{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;height:40px;padding:0 6px;color:#fff;font-weight:600}#coc[hidden]{display:none}#coc svg{width:32px;height:40px;filter:drop-shadow(0 2px 0 #0003)}
+#coc .new{animation:pop .8s .2s both}
+body.hc .wrap{width:min(94vw,calc(100dvh - 454px),640px)}
+.wcoc{width:96px;height:120px;display:block;margin:4px auto;animation:pop .6s}
+.side{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:720px}
+@media(max-width:520px){body.hc .wrap{width:min(94vw,calc(100dvh - 462px))}}
+@media(max-width:520px) and (max-height:690px){main{gap:8px;padding:8px 10px}.side{gap:8px}#msg{font-size:17px;padding:4px 12px 4px 6px;min-height:50px}#msg .uni{width:42px;height:42px}#pad .d{width:46px;height:48px;font-size:30px}.tools .tool{min-height:42px;font-size:15px;padding:0 10px}.wrap{min-width:200px}#coc{height:34px}#coc svg{width:27px;height:34px}}
+@media (orientation:landscape) and (min-width:900px){
+  body.hc .wrap{width:min(calc(100dvh - 190px),640px)}
+  body.hc .side{gap:10px}body.hc #pad{gap:9px}body.hc #pad .d{aspect-ratio:1.5}
+  main{display:grid;grid-template-columns:auto minmax(0,380px);grid-template-areas:"size size" "grid side";justify-content:center;align-items:center;gap:16px 34px}
+  .size{grid-area:size;justify-self:center}.wrap{grid-area:grid;width:min(calc(100dvh - 190px),640px);min-width:260px}
+  .side{grid-area:side}
+  #pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+  #pad .d{width:auto;height:auto;aspect-ratio:1.3}
+  .tools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .tools .tool{justify-content:center}
+  .tools #hint{grid-column:span 2}
+}
+</style>
+<main>
+  <div class="size"><button data-n="4">Piccolo 4 × 4</button><button data-n="6">Grande 6 × 6</button></div>
+  <div class="wrap"><div id="b" role="grid" aria-label="Griglia"></div><div id="lines" aria-hidden="true"></div></div>
+  <div class="side"><div id="msg"><svg class="uni mas" viewBox="0 1 64 66" aria-hidden="true"></svg><span id="msgt" aria-live="polite">Ciao Simone! Tocca una casella vuota, poi un numero.</span></div>
+  <div id="pad"></div>
+  <div class="tools"><button class="tool" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>Aiuto</button><button class="tool" id="alb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M9 10l2 2 4-4"/></svg>Album</button><button class="tool" id="arm" aria-label="Armadio"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#ffc21a" stroke="#e09b00" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="stars">0</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3L2.500 7l2.500 4.500L7 10.500V21h10V10.500l2 1L21.500 7 16 3c-1 3-7 3-8 0z"/></svg></button></div><button id="coc" hidden></button></div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#0b2440aa;display:grid;place-items:center;z-index:20;padding:16px}
+.ov[hidden]{display:none}
+.card{background:var(--card);border-radius:28px;padding:26px 22px;text-align:center;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 10px 0 #0003}
+.card h2{font-size:46px;line-height:1.05;margin:0 0 10px;font-weight:700;color:var(--acc)}
+.card p{font-size:21px;margin:8px 0 18px}
+.st{display:flex;justify-content:center;gap:8px}.st svg{width:66px;height:66px}.st svg.off{opacity:.18}
+.rank{display:inline-block;margin:10px 0 0;padding:4px 18px;border-radius:99px;background:var(--soft);font-weight:600}.rank.up{background:#ffc53d;color:#0c1736;font-size:24px}
+.wuni{width:110px;height:110px;display:block;margin:-4px auto 4px;animation:hop 1s 2}
+.stk{width:130px;height:130px;margin:0 auto 6px;animation:pop .6s}
+.go{min-height:60px;padding:0 34px;border-radius:999px;background:#0b5cd6;color:#fff;font-size:23px;font-weight:600;box-shadow:0 5px 0 #0003}
+.ag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.ag div{aspect-ratio:1;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--line)}
+.ag svg{width:80%;height:80%}
+.ag .e1,.slots .e1,.stk.e1{background:linear-gradient(135deg,#ffe58a,#f5b301 45%,#fff3c4 60%,#e09b00)}
+.ag .e2,.slots .e2,.stk.e2{background:linear-gradient(135deg,#e3fbff,#8edcf5 45%,#fff 60%,#7cb8f0)}
+.ag .e3,.slots .e3,.stk.e3{background:linear-gradient(135deg,#ff9aa8,#ffd97a,#a8f0b5,#8fd0ff,#d3a8ff)}
+.stk.e1,.stk.e2,.stk.e3{border-radius:24px;padding:12px}
+.anav{display:flex;align-items:center;gap:8px;margin:12px 0 0}.anav div{flex:1;line-height:1.2}.anav b{display:block;font-size:24px;font-weight:600}.anav span{font-size:17px;opacity:.75}
+.anav button{width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}.anav button:disabled{opacity:.3}
+.anav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px){.card{padding:18px 16px}.card h2{font-size:36px}.card p{font-size:18px;margin:6px 0 10px}.ag{gap:8px;margin:8px 0 14px}}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#conf i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<style>
+#mis .card{width:min(620px,100%);padding:26px 24px 30px}
+#mis svg.m{width:min(30vw,19vh,150px);display:block;margin:0 auto 6px;animation:hop 1.2s 3}
+#mis h2{font-size:min(10.500vw,58px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
+.slots{display:flex;justify-content:center;gap:12px;margin:0 0 8px}.slots i{width:58px;height:58px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.slots i svg{width:40px;height:40px}.slots i svg.off{opacity:.2;filter:grayscale(1)}
+.slots.s12{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:380px;margin:0 auto 8px}.slots.s12 i{width:auto;height:auto;aspect-ratio:1;border-radius:14px;font-style:normal;font-weight:700;color:var(--line)}.slots.s12 i svg{width:82%;height:82%}
+@media(max-height:560px){#mis .card{padding:14px 18px}#mis svg.m{display:none}}
+</style>
+<div class="ov" id="mis" hidden role="dialog" aria-label="Obiettivo"><div class="card"><svg class="m mas" viewBox="0 1 64 66" aria-hidden="true"></svg><h2 id="mt"></h2><div class="slots" id="ms"></div><p id="mp"></p><button class="go" id="mgo">Gioca!</button></div></div>
+<style>
+.mas{overflow:visible}#msg .uni{cursor:pointer}
+#shop .card{width:min(640px,100%);padding:16px 18px 20px}
+.sh{display:flex;align-items:center;gap:10px}.sh h2{flex:1;margin:0!important;text-align:left;font-size:min(7.5vw,38px)!important}
+.sh .w{display:flex;align-items:center;gap:6px;font-size:25px;font-weight:700}.sh .w svg{width:30px;height:30px}
+.sh button{width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:28px;line-height:1;flex:none}
+.pv{display:flex;align-items:center;gap:16px;background:var(--soft);border-radius:22px;padding:min(5.500vh,44px) 16px 16px;margin:12px 0}
+.pv #spv{overflow:visible;width:min(27vw,17vh,140px);flex:none;margin:0 min(5vw,34px)}
+.pv div{flex:1;text-align:center}.pv b{display:block;font-size:min(5.500vw,25px);line-height:1.15;margin-bottom:10px;text-wrap:balance}
+.pv button{min-height:54px;padding:0 20px;border-radius:99px;background:#ffd43b;color:#17324d;font-size:20px;font-weight:700;box-shadow:0 4px 0 #0003}.pv button:disabled{background:var(--line);opacity:.8;box-shadow:none}.pv button[hidden]{display:none}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;min-height:46px;border-radius:99px;background:var(--soft);font-size:18px;font-weight:600}.tabs button.on{background:#0b5cd6;color:#fff}
+.its{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.its button{border-radius:16px;background:var(--soft);padding:4px 2px 6px;font-size:17px;font-weight:700;display:grid;justify-items:center;gap:2px;border:3px solid transparent}
+.its svg.t{width:min(100%,82px);height:auto}.its span{display:flex;align-items:center;gap:3px;min-height:24px}.its span svg{width:19px;height:19px}
+.its button.try{border-color:#ffb300}.its button.on{border-color:#2f9e44}.its button.on span{color:light-dark(#2b8a3e,#69db7c)}
+@media(max-height:760px){#shop .card{padding:10px 14px 14px}.pv{margin:8px 0;padding:min(5vh,30px) 12px 8px}.its svg.t{width:min(100%,62px)}.tabs button{min-height:42px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="rbw"><stop stop-color="#ff5c7a"/><stop offset=".35" stop-color="#ffd43b"/><stop offset=".65" stop-color="#51cf66"/><stop offset="1" stop-color="#4dabf7"/></linearGradient></svg>
+<div class="ov" id="shop" hidden role="dialog" aria-label="Armadio"><div class="card"><div class="sh"><h2>L'armadio del drago</h2><span class="w"><svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z" fill="#ffc21a" stroke="#e09b00" stroke-width="1.200" stroke-linejoin="round"/></svg><b id="sw"></b></span><button id="sclose" aria-label="Chiudi">×</button></div>
+<div class="pv"><svg id="spv" class="mas0" viewBox="0 0 64 66" aria-hidden="true"></svg><div><b id="sn"></b><button id="sbuy"></button></div></div>
+<div class="tabs"><button data-s="h">Testa</button><button data-s="g">Occhi</button><button data-s="b">Addosso</button></div><div class="its" id="its"></div></div></div>
+<style>
+#som .card{width:min(440px,100%);padding:14px 20px 20px;position:relative}
+#som .cx{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:28px;line-height:1}
+#som .mas{width:min(20vw,11vh,84px);display:block;margin:min(3vh,24px) auto 2px}
+#som h2{font-size:min(6.500vw,30px);margin:0 0 8px}
+#som .op{display:flex;justify-content:center;align-items:center;gap:.25em;font-size:min(12vw,8vh,58px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+#som .op output{min-width:1.7em;border-radius:.3em;background:var(--soft);border:4px solid #0b5cd6;padding:.02em .1em;min-height:1.25em}
+#som .op output.si{background:#2f9e44;border-color:#2f9e44;color:#fff}#som .op.shake{animation:shake .45s}
+#som #sa{min-height:2.700em;font-size:18px;line-height:1.35;margin:8px 0;display:grid;place-items:center}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:330px;margin:0 auto}
+.kp button{height:min(8.500vh,64px);border-radius:18px;background:var(--soft);font-size:30px;font-weight:700;display:grid;place-items:center;box-shadow:0 4px 0 #0002}.kp button:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.kp svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.kp .ok{background:#2f9e44;color:#fff}.kp .ok:disabled{opacity:.35}
+</style>
+<div class="ov" id="som" hidden role="dialog" aria-label="Addizione per avere l'aiuto"><div class="card"><button class="cx" id="sx" aria-label="Chiudi">×</button><svg class="mas" viewBox="0 1 64 66" aria-hidden="true"></svg><h2>Risolvi e ti aiuto!</h2><div class="op" id="sop"><span id="sq"></span><output id="so"></output></div><p id="sa" aria-live="polite"></p><div class="kp" id="kp"></div></div></div>
+<div class="ov" id="win" hidden><div class="card"><svg class="wuni mas" viewBox="0 1 64 66" aria-hidden="true"></svg><h2 id="wt">Bravo Simone!</h2><div class="st" id="ws"></div><div class="rank" id="wr"></div><p id="wp"></p><div id="wstk"></div><button class="go" id="next">Ancora uno!</button></div></div>
+<div class="ov" id="album" hidden><div class="card"><h2>Le mie figurine</h2><div class="rank" id="ar"></div><div class="anav"><button id="aprev" aria-label="Album precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="an"></b><span id="ac"></span></div><button id="anext" aria-label="Album successivo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="ap"></p><div class="ag" id="ag"></div><button class="go" id="aclose">Chiudi</button></div></div>
+<style>
+#goal{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden;background:#070d26aa}#goal[hidden]{display:none}
+#goal .net{position:absolute;left:50%;top:14%;width:min(76vw,560px);transform:translateX(-50%)}
+#goal.in .net{animation:net .5s .95s}@keyframes net{30%{transform:translateX(-50%) scale(1.04,1.07)}60%{transform:translateX(-50%) scale(.99,.98)}}
+#goal .fx{position:absolute;left:0;top:0;animation:fx 1s cubic-bezier(.3,.1,.5,1) both}#goal .fy{animation:fy 1s cubic-bezier(.2,.7,.4,1) both}
+@keyframes fx{0%{transform:translateX(-30vw)}45%{transform:translateX(78vw)}100%{transform:translateX(50vw)}}
+@keyframes fy{0%{transform:translateY(85vh) scale(1.5)}100%{transform:translateY(24vh) scale(.8)}}
+#goal .ball{width:min(38vw,250px);display:block;margin-left:calc(min(38vw,250px)/-2);animation:flap .18s ease-in-out 6 alternate}@keyframes flap{to{transform:scaleY(.86) rotate(4deg)}}
+#goal b{position:absolute;left:0;right:0;top:58%;text-align:center;font-size:clamp(64px,17vw,150px);line-height:1;color:#ffd75e;text-shadow:0 6px 0 #050a1f;animation:gol .5s 1s both}@keyframes gol{0%{transform:scale(0)}70%{transform:scale(1.15)}}
+</style>
+<div id="goal" hidden aria-hidden="true"><svg class="net" viewBox="0 0 300 150"><path d="M20 148V12h260v136" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M40 14V146M60 14V146M80 14V146M100 14V146M120 14V146M140 14V146M160 14V146M180 14V146M200 14V146M220 14V146M240 14V146M260 14V146M22 30H278M22 48H278M22 66H278M22 84H278M22 102H278M22 120H278M22 138H278" stroke="#fff" stroke-width="1.5" opacity=".6"/></svg><div class="fx"><div class="fy"><svg class="ball" viewBox="0 0 120 64"><g fill="#2f9bff" stroke="#14203c" stroke-width="2" stroke-linejoin="round"><path d="M46 40C34 46 24 45 18 39c7 1 11 0 14-2z"/><path d="M45 35C30 40 16 37 9 27c9 4 17 4 23 2z"/><path d="M46 30C30 33 10 26 3 9c12 9 30 8 43 17z" fill="#6cc0ff"/></g><g transform="translate(120 0) scale(-1 1)"><g fill="#2f9bff" stroke="#14203c" stroke-width="2" stroke-linejoin="round"><path d="M46 40C34 46 24 45 18 39c7 1 11 0 14-2z"/><path d="M45 35C30 40 16 37 9 27c9 4 17 4 23 2z"/><path d="M46 30C30 33 10 26 3 9c12 9 30 8 43 17z" fill="#6cc0ff"/></g></g><circle cx="60" cy="34" r="20" fill="#fff" stroke="#14203c" stroke-width="2.2"/><g stroke="#14203c" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" fill="#ffc53d"><path d="M60.0 26.0L66.9 30.0L66.9 38.0L60.0 42.0L53.1 38.0L53.1 30.0z"/><path d="M60.0 26.0L60.0 21.0"/><path d="M60.0 21.0L64.3 18.1L64.1 14.8A19.6 19.6 0 0 0 55.9 14.8L55.7 18.1z"/><path d="M64.3 18.1L71.7 22.3"/><path d="M66.9 30.0L71.3 27.5"/><path d="M71.3 27.5L75.9 29.7L78.6 27.9A19.6 19.6 0 0 0 74.6 20.9L71.7 22.3z"/><path d="M75.9 29.7L75.9 38.3"/><path d="M66.9 38.0L71.3 40.5"/><path d="M71.3 40.5L71.7 45.7L74.6 47.1A19.6 19.6 0 0 0 78.6 40.1L75.9 38.3z"/><path d="M71.7 45.7L64.3 49.9"/><path d="M60.0 42.0L60.0 47.0"/><path d="M60.0 47.0L55.7 49.9L55.9 53.2A19.6 19.6 0 0 0 64.1 53.2L64.3 49.9z"/><path d="M55.7 49.9L48.3 45.7"/><path d="M53.1 38.0L48.7 40.5"/><path d="M48.7 40.5L44.1 38.3L41.4 40.1A19.6 19.6 0 0 0 45.4 47.1L48.3 45.7z"/><path d="M44.1 38.3L44.1 29.7"/><path d="M53.1 30.0L48.7 27.5"/><path d="M48.7 27.5L48.3 22.3L45.4 20.9A19.6 19.6 0 0 0 41.4 27.9L44.1 29.7z"/><path d="M48.3 22.3L55.7 18.1"/></g></svg></div></div><b>GOL!</b></div>
+<div id="conf"></div>
+<style>
+#champ{position:fixed;inset:0;z-index:40;background:linear-gradient(#050a1f,#1746b8);color:#fff;display:grid;place-items:center;text-align:center;overflow:hidden;padding:20px}
+#champ[hidden]{display:none}#champ canvas{position:absolute;inset:0;width:100%;height:100%}
+#champ>div{position:relative;max-width:900px}#champ>div[hidden]{display:none}
+#champ .cup{width:min(38vw,24vh,220px);display:block;margin:0 auto 10px;animation:pop .8s}
+#champ .big{font-size:min(16vw,150px);line-height:1;font-weight:700;color:#ffd75e;text-shadow:0 .05em 0 #0006;animation:blk .9s ease-in-out infinite}
+@keyframes blk{0%,45%{opacity:1;transform:scale(1.04)}60%,85%{opacity:.12;transform:scale(1)}}
+#champ .sub{font-size:min(6vw,34px);font-weight:500;margin:14px 0 0}
+#champ .q{font-size:min(10vw,84px);line-height:1.1;font-weight:700;margin:12px 0 28px;text-shadow:0 .05em 0 #0004;text-wrap:balance}
+#champ .m{width:min(36vw,26vh,230px);display:block;margin:0 auto;animation:hop 1.2s infinite}
+#champ button{min-height:74px;padding:0 44px;border-radius:99px;background:#ffd43b;color:#17324d;font-size:min(7.5vw,34px);font-weight:700;box-shadow:0 7px 0 #0005}
+#coc .cup1{width:36px}
+</style>
+<div id="champ" hidden role="dialog" aria-label="Campionato vinto"><canvas id="fw"></canvas>
+<div id="ch1"><span id="chcup"></span><div class="big">CAMPIONE!</div><p class="sub" id="chs"></p></div>
+<div id="ch2" hidden><svg class="m mas" viewBox="0 1 64 66" aria-hidden="true"></svg><p class="q">Sei pronto per un nuovo campionato?</p><button id="chgo">Sono pronto!</button></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY="sudoku-di-simone-v1";
+let K={n:4,stars:0,games:0};
+try{K=Object.assign(K,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(K))}catch(e){}};
+const STK=["<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 58L40 24\" stroke-width=\"9\"/><path d=\"M8 58L40 24\" stroke=\"#a8662f\" stroke-width=\"5\"/><path d=\"M46.0 4.0L49.4 12.3L58.4 13.0L51.6 18.8L53.6 27.5L46.0 22.9L38.4 27.5L40.4 18.8L33.6 13.0L42.6 12.3z\" fill=\"#ffc53d\"/></g><path d=\"M14.0 15.0L15.3 18.2L18.8 18.5L16.1 20.7L16.9 24.0L14.0 22.2L11.1 24.0L11.9 20.7L9.2 18.5L12.7 18.2z\" fill=\"#6cc0ff\"/><path d=\"M54.0 39.0L55.3 42.2L58.8 42.5L56.1 44.7L56.9 48.0L54.0 46.2L51.1 48.0L51.9 44.7L49.2 42.5L52.7 42.2z\" fill=\"#6cc0ff\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g stroke=\"none\" transform=\"translate(0 15) scale(.533)\"><g fill=\"#2f9bff\" stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M46 40C34 46 24 45 18 39c7 1 11 0 14-2z\"/><path d=\"M45 35C30 40 16 37 9 27c9 4 17 4 23 2z\"/><path d=\"M46 30C30 33 10 26 3 9c12 9 30 8 43 17z\" fill=\"#6cc0ff\"/></g><g stroke=\"none\" transform=\"translate(120 0) scale(-1 1)\"><g fill=\"#2f9bff\" stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M46 40C34 46 24 45 18 39c7 1 11 0 14-2z\"/><path d=\"M45 35C30 40 16 37 9 27c9 4 17 4 23 2z\"/><path d=\"M46 30C30 33 10 26 3 9c12 9 30 8 43 17z\" fill=\"#6cc0ff\"/></g></g><circle cx=\"60\" cy=\"34\" r=\"20\" fill=\"#fff\" stroke=\"#14203c\" stroke-width=\"2.2\"/><g stroke=\"#14203c\" stroke-width=\"1.3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"#ffc53d\"><path d=\"M60.0 26.0L66.9 30.0L66.9 38.0L60.0 42.0L53.1 38.0L53.1 30.0z\"/><path d=\"M60.0 26.0L60.0 21.0\"/><path d=\"M60.0 21.0L64.3 18.1L64.1 14.8A19.6 19.6 0 0 0 55.9 14.8L55.7 18.1z\"/><path d=\"M64.3 18.1L71.7 22.3\"/><path d=\"M66.9 30.0L71.3 27.5\"/><path d=\"M71.3 27.5L75.9 29.7L78.6 27.9A19.6 19.6 0 0 0 74.6 20.9L71.7 22.3z\"/><path d=\"M75.9 29.7L75.9 38.3\"/><path d=\"M66.9 38.0L71.3 40.5\"/><path d=\"M71.3 40.5L71.7 45.7L74.6 47.1A19.6 19.6 0 0 0 78.6 40.1L75.9 38.3z\"/><path d=\"M71.7 45.7L64.3 49.9\"/><path d=\"M60.0 42.0L60.0 47.0\"/><path d=\"M60.0 47.0L55.7 49.9L55.9 53.2A19.6 19.6 0 0 0 64.1 53.2L64.3 49.9z\"/><path d=\"M55.7 49.9L48.3 45.7\"/><path d=\"M53.1 38.0L48.7 40.5\"/><path d=\"M48.7 40.5L44.1 38.3L41.4 40.1A19.6 19.6 0 0 0 45.4 47.1L48.3 45.7z\"/><path d=\"M44.1 38.3L44.1 29.7\"/><path d=\"M53.1 30.0L48.7 27.5\"/><path d=\"M48.7 27.5L48.3 22.3L45.4 20.9A19.6 19.6 0 0 0 41.4 27.9L44.1 29.7z\"/><path d=\"M48.3 22.3L55.7 18.1\"/></g></g></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 30h36v8c0 12-8 20-18 20s-18-8-18-20z\" fill=\"#f2b98c\"/><path d=\"M10 32C10 16 18 7 32 7s22 9 22 25c-12-5-32-5-44 0z\" fill=\"#1f7dff\"/><path d=\"M13 21c11-5 27-5 38 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M26 49q6 5 12 0\" fill=\"none\"/></g><circle cx=\"25\" cy=\"40\" r=\"2.6\" fill=\"#14203c\"/><circle cx=\"39\" cy=\"40\" r=\"2.6\" fill=\"#14203c\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M26 6h12M28 6v16L13 48c-3 6 0 10 6 10h26c6 0 9-4 6-10L36 22V6\" fill=\"#eef6ff\"/><path d=\"M19 38h26l6 10c3 6 0 10-6 10H19c-6 0-9-4-6-10z\" fill=\"#8b5cf6\"/></g><g fill=\"#fff\" opacity=\".8\"><circle cx=\"26\" cy=\"48\" r=\"3\"/><circle cx=\"37\" cy=\"44\" r=\"2\"/><circle cx=\"40\" cy=\"52\" r=\"2.5\"/></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M6 22l14-6 8 12c8 6 24 6 28 12 3 5 1 8-3 8H12c-5 0-7-4-7-10z\" fill=\"#1f7dff\"/><path d=\"M5 42h52c0 4-1 6-4 6H12c-4 0-6-2-7-6z\" fill=\"#fff\"/><path d=\"M26 32l6-5M32 36l6-5M38 38l5-4\" stroke=\"#fff\"/><path d=\"M12 48v6M22 48v6M36 48v6M47 48v6\" stroke-width=\"4\"/></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 26c2-6 8-8 14-8h28c6 0 12 2 14 8\" fill=\"none\" stroke-width=\"4\"/><rect x=\"7\" y=\"24\" width=\"22\" height=\"17\" rx=\"8\" fill=\"#6cc0ff\"/><rect x=\"35\" y=\"24\" width=\"22\" height=\"17\" rx=\"8\" fill=\"#6cc0ff\"/><path d=\"M29 32h6\"/></g><path d=\"M13 30l5-3M41 30l5-3\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 26C12 14 18 8 18 8l8 5h12l8-5s6 6 4 18v14c0 10-8 18-18 18s-18-8-18-18z\" fill=\"#a8744a\"/><path d=\"M22 40c0-6 20-6 20 0v6c0 6-4 10-10 10s-10-4-10-10z\" fill=\"#f0d9b8\"/><circle cx=\"24\" cy=\"25\" r=\"8\" fill=\"#fff\"/><circle cx=\"40\" cy=\"25\" r=\"8\" fill=\"#fff\"/><path d=\"M29 32h6l-3 6z\" fill=\"#ffc53d\"/></g><circle cx=\"25\" cy=\"25\" r=\"3.6\" fill=\"#14203c\"/><circle cx=\"39\" cy=\"25\" r=\"3.6\" fill=\"#14203c\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M20 58V44L9 32c-3-4 2-8 6-5l5 5V13c0-5 7-5 7 0v-3c0-5 7-5 7 0v3c0-5 7-5 7 0v5c0-4 7-4 7 1v23c0 6-3 9-5 11v5z\" fill=\"#ffc53d\"/><path d=\"M20 50h23v8H20z\" fill=\"#1f7dff\"/><path d=\"M27 13v15M34 13v15M41 18v11\"/></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M18 4l10 24h8L46 4H36l-4 10-4-10z\" fill=\"#1f7dff\"/><circle cx=\"32\" cy=\"42\" r=\"17\" fill=\"#ffc53d\"/><path d=\"M32.0 32.0L34.6 38.4L41.5 38.9L36.3 43.4L37.9 50.1L32.0 46.5L26.1 50.1L27.7 43.4L22.5 38.9L29.4 38.4z\" fill=\"#fff\"/></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 16C24 10 14 9 6 11v40c8-2 18-1 26 5 8-6 18-7 26-5V11c-8-2-18-1-26 5z\" fill=\"#fff\"/><path d=\"M32 16v40\" /><path d=\"M6 11v40c8-2 18-1 26 5V16C24 10 14 9 6 11z\" fill=\"#8b5cf6\"/><path d=\"M19.0 24.0L21.1 29.1L26.6 29.5L22.4 33.1L23.7 38.5L19.0 35.6L14.3 38.5L15.6 33.1L11.4 29.5L16.9 29.1z\" fill=\"#ffc53d\"/></g><path d=\"M38 24c5-2 9-3 14-3M38 32c5-2 9-3 14-3M38 40c5-2 9-3 14-3\" stroke=\"#9fb3d9\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"rotate(14 32 32)\"><path d=\"M19 52V20c0-8 6-14 13-14s13 6 13 14v32z\" fill=\"#ffc53d\"/><path d=\"M19 34h26v7H19z\" fill=\"#14203c\"/><path d=\"M32.0 14.0L33.9 18.5L38.7 18.8L35.0 22.0L36.1 26.7L32.0 24.1L27.9 26.7L29.0 22.0L25.3 18.8L30.1 18.5z\" fill=\"#fff\"/></g><path d=\"M4 46c5-5 9-5 14 0s9 5 14 0 9-5 14 0 9 5 14 0v13H4z\" fill=\"#1f7dff\"/></g><path d=\"M10 53h8M28 54h8M46 53h8\" stroke=\"#8fd0ff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 40H6c-3 0-4 12 8 14M50 40h8c3 0 4 12-8 14\" fill=\"none\" stroke=\"#ffc53d\" stroke-width=\"4\"/><path d=\"M12 38h40c0 12-6 18-16 19v3h-8v-3c-10-1-16-7-16-19z\" fill=\"#ffc53d\"/></g><g transform=\"translate(11 -3) scale(.66)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M16 24L4 14c0 9 2 16 9 21zM48 24l12-10c0 9-2 16-9 21z\" fill=\"#8be3c0\"/><path d=\"M22 14L17 3l11 7zM42 14l5-11-11 7z\" fill=\"#ffc53d\"/><path d=\"M28 10l4-7 4 7z\" fill=\"#ff8a3d\"/><path d=\"M32 9c13 0 19 8 19 18 0 5-1 8-3 11 0 7-7 11-16 11s-16-4-16-11c-2-3-3-6-3-11C13 17 19 9 32 9z\" fill=\"#2fb98a\"/><path d=\"M32 31c9 0 14 3 14 8s-6 9-14 9-14-4-14-9 5-8 14-8z\" fill=\"#c9f5e2\"/></g><g fill=\"#fff\" stroke=\"#14203c\" stroke-width=\"1.6\"><ellipse cx=\"24\" cy=\"23\" rx=\"5.5\" ry=\"6.5\"/><ellipse cx=\"40\" cy=\"23\" rx=\"5.5\" ry=\"6.5\"/></g><g fill=\"#14203c\"><circle cx=\"25\" cy=\"24\" r=\"3.2\"/><circle cx=\"39\" cy=\"24\" r=\"3.2\"/><circle cx=\"28\" cy=\"35\" r=\"1.3\"/><circle cx=\"36\" cy=\"35\" r=\"1.3\"/></g><g fill=\"#fff\"><circle cx=\"26\" cy=\"22.6\" r=\"1.1\"/><circle cx=\"40\" cy=\"22.6\" r=\"1.1\"/></g><path d=\"M25 40q7 6 14 0\" fill=\"none\" stroke=\"#14203c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M28 41.6l1.6 3 1.6-2z\" fill=\"#fff\"/><g stroke=\"#14203c\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M14 47c10 6 26 6 36 0l2 8c-12 7-28 7-40 0z\" fill=\"#1f7dff\"/><path d=\"M19 49.5l-1 8 6 1.7 .6-7.8zM30 51.6v8.2h6v-8.4zM42 50.5l1.6 7.8 5.6-2.2-2.4-7.4z\" fill=\"#14203c\"/><path d=\"M40 57l1 7h8l-2-9z\" fill=\"#1f7dff\"/></g></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 30L10 8l15 9zM52 30l2-22-15 9z\" fill=\"#ffa94d\" /><ellipse cx=\"32\" cy=\"36\" rx=\"23\" ry=\"20\" fill=\"#ffa94d\"/><path d=\"M32 17v8M25 18v5M39 18v5\" fill=\"none\" /></g><circle cx=\"23\" cy=\"32\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"30.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"32\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"30.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"17\" cy=\"40\" r=\"3.2\" fill=\"#ff9db0\"/><circle cx=\"47\" cy=\"40\" r=\"3.2\" fill=\"#ff9db0\"/><ellipse cx=\"32\" cy=\"39\" rx=\"3.6\" ry=\"2.6\" fill=\"#e8590c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 41v3M32 44q-3 4-7 1M32 44q3 4 7 1\" fill=\"none\" /></g><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 36l9 2M4 44l9-1M60 36l-9 2M60 44l-9-1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"32\" cy=\"34\" rx=\"20\" ry=\"21\" fill=\"#f3d3a4\"/><path d=\"M15 18C4 16 3 34 9 42c6 0 9-8 9-16zM49 18c11-2 12 16 6 24-6 0-9-8-9-16z\" fill=\"#9c6236\" /><circle cx=\"41\" cy=\"30\" r=\"8\" fill=\"#9c6236\"/></g><circle cx=\"23\" cy=\"30\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"28.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"30\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"28.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"38\" rx=\"3.6\" ry=\"2.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 40v3M32 43q-3 4-7 1M32 43q3 4 7 1\" fill=\"none\" /></g><path d=\"M29 47h6v5a3 3 0 0 1-6 0z\" fill=\"#ff6b81\" />",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 8l16 10h16L56 8v24L32 58 8 32z\" fill=\"#ff7a2f\" /><path d=\"M8 32c10 0 18 4 24 14 6-10 14-14 24-14L32 58z\" fill=\"#fff\" /></g><circle cx=\"22\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"23\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"42\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"43\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"52\" rx=\"3.6\" ry=\"2.6\" fill=\"#14203c\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"23\" cy=\"17\" rx=\"6\" ry=\"15\" fill=\"#e9ecf5\"/><ellipse cx=\"41\" cy=\"17\" rx=\"6\" ry=\"15\" fill=\"#e9ecf5\"/><ellipse cx=\"32\" cy=\"42\" rx=\"20\" ry=\"17\" fill=\"#e9ecf5\"/></g><ellipse cx=\"23\" cy=\"17\" rx=\"2.6\" ry=\"10\" fill=\"#ffb3c7\"/><ellipse cx=\"41\" cy=\"17\" rx=\"2.6\" ry=\"10\" fill=\"#ffb3c7\"/><circle cx=\"23\" cy=\"39\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"37.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"39\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"37.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"17\" cy=\"46\" r=\"3.2\" fill=\"#ff9db0\"/><circle cx=\"47\" cy=\"46\" r=\"3.2\" fill=\"#ff9db0\"/><ellipse cx=\"32\" cy=\"45\" rx=\"3.6\" ry=\"2.6\" fill=\"#ff7a99\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 47v3M32 50q-3 4-7 1M32 50q3 4 7 1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"14\" cy=\"17\" r=\"8\" fill=\"#a56a3c\"/><circle cx=\"50\" cy=\"17\" r=\"8\" fill=\"#a56a3c\"/><circle cx=\"32\" cy=\"35\" r=\"23\" fill=\"#a56a3c\"/><ellipse cx=\"32\" cy=\"43\" rx=\"11\" ry=\"9\" fill=\"#efd2ac\"/></g><circle cx=\"23\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"39\" rx=\"3.6\" ry=\"2.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 42v3M32 45q-3 4-7 1M32 45q3 4 7 1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"14\" cy=\"16\" r=\"8\" fill=\"#14203c\"/><circle cx=\"50\" cy=\"16\" r=\"8\" fill=\"#14203c\"/><circle cx=\"32\" cy=\"35\" r=\"23\" fill=\"#fff\"/></g><ellipse cx=\"22\" cy=\"32\" rx=\"6.5\" ry=\"8\" fill=\"#14203c\"/><ellipse cx=\"42\" cy=\"32\" rx=\"6.5\" ry=\"8\" fill=\"#14203c\"/><circle cx=\"23\" cy=\"32\" r=\"3\" fill=\"#fff\"/><circle cx=\"41\" cy=\"32\" r=\"3\" fill=\"#fff\"/><circle cx=\"23\" cy=\"32.5\" r=\"1.6\" fill=\"#14203c\"/><circle cx=\"41\" cy=\"32.5\" r=\"1.6\" fill=\"#14203c\"/><ellipse cx=\"32\" cy=\"42\" rx=\"3.6\" ry=\"2.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 44v3M32 47q-3 4-7 1M32 47q3 4 7 1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"18\" cy=\"17\" r=\"9\" fill=\"#51cf66\"/><circle cx=\"46\" cy=\"17\" r=\"9\" fill=\"#51cf66\"/><ellipse cx=\"32\" cy=\"37\" rx=\"25\" ry=\"19\" fill=\"#51cf66\"/></g><circle cx=\"18\" cy=\"17\" r=\"5\" fill=\"#fff\"/><circle cx=\"46\" cy=\"17\" r=\"5\" fill=\"#fff\"/><circle cx=\"18\" cy=\"17\" r=\"2.8\" fill=\"#14203c\"/><circle cx=\"46\" cy=\"17\" r=\"2.8\" fill=\"#14203c\"/><circle cx=\"17\" cy=\"38\" r=\"3.2\" fill=\"#ff9db0\"/><circle cx=\"47\" cy=\"38\" r=\"3.2\" fill=\"#ff9db0\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M18 42q14 11 28 0\" fill=\"none\" /></g><circle cx=\"29\" cy=\"32\" r=\"1.3\" fill=\"#14203c\"/><circle cx=\"35\" cy=\"32\" r=\"1.3\" fill=\"#14203c\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g fill=\"#d9730d\"><circle cx=\"54.0\" cy=\"33.0\" r=\"8\"/><circle cx=\"51.1\" cy=\"44.0\" r=\"8\"/><circle cx=\"43.0\" cy=\"52.1\" r=\"8\"/><circle cx=\"32.0\" cy=\"55.0\" r=\"8\"/><circle cx=\"21.0\" cy=\"52.1\" r=\"8\"/><circle cx=\"12.9\" cy=\"44.0\" r=\"8\"/><circle cx=\"10.0\" cy=\"33.0\" r=\"8\"/><circle cx=\"12.9\" cy=\"22.0\" r=\"8\"/><circle cx=\"21.0\" cy=\"13.9\" r=\"8\"/><circle cx=\"32.0\" cy=\"11.0\" r=\"8\"/><circle cx=\"43.0\" cy=\"13.9\" r=\"8\"/><circle cx=\"51.1\" cy=\"22.0\" r=\"8\"/></g><circle cx=\"32\" cy=\"34\" r=\"19\" fill=\"#ffc94d\"/></g><circle cx=\"24\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"25\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"40\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"41\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"38\" rx=\"3.6\" ry=\"2.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 40v3M32 43q-3 4-7 1M32 43q3 4 7 1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M10 24L9 9l14 6zM54 24l1-15-14 6z\" fill=\"#ff9db5\" /><circle cx=\"32\" cy=\"35\" r=\"23\" fill=\"#ffb3c7\"/><ellipse cx=\"32\" cy=\"41\" rx=\"9\" ry=\"6.5\" fill=\"#ff8aa8\"/></g><circle cx=\"23\" cy=\"30\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"28.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"30\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"28.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"29\" cy=\"41\" r=\"1.6\" fill=\"#14203c\"/><circle cx=\"35\" cy=\"41\" r=\"1.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M26 51q6 4 12 0\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"24\" r=\"11\" fill=\"#a5b4c8\"/><circle cx=\"53\" cy=\"24\" r=\"11\" fill=\"#a5b4c8\"/><ellipse cx=\"32\" cy=\"36\" rx=\"20\" ry=\"19\" fill=\"#b8c5d6\"/></g><circle cx=\"11\" cy=\"24\" r=\"6\" fill=\"#ffd3de\"/><circle cx=\"53\" cy=\"24\" r=\"6\" fill=\"#ffd3de\"/><circle cx=\"23\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"31\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"29.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"39\" rx=\"4.5\" ry=\"6.5\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M27 49q5 3 10 0\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 50L4 40l7-3-5-9 9-1-2-10 9 3 1-10 8 6 5-9 6 9 8-5 1 10 9-2-2 9 6 3-6 6 3 9z\" fill=\"#8a5a3b\" /><ellipse cx=\"32\" cy=\"42\" rx=\"21\" ry=\"16\" fill=\"#f7dcb8\"/></g><circle cx=\"23\" cy=\"39\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"37.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"39\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"37.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"17\" cy=\"46\" r=\"3.2\" fill=\"#ff9db0\"/><circle cx=\"47\" cy=\"46\" r=\"3.2\" fill=\"#ff9db0\"/><ellipse cx=\"32\" cy=\"46\" rx=\"3.6\" ry=\"2.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 47v3M32 50q-3 4-7 1M32 50q3 4 7 1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 38C6 40 4 48 7 52l8-5zM52 38c6 2 8 10 5 14l-8-5z\" fill=\"#14203c\" /><path d=\"M32 5c14 0 21 13 21 29 0 15-8 25-21 25s-21-10-21-25C11 18 18 5 32 5z\" fill=\"#26375f\" /><path d=\"M32 22c4-8 15-6 15 6v10c0 12-6 19-15 19s-15-7-15-19V28c0-12 11-14 15-6z\" fill=\"#fff\" /><path d=\"M26 34h12l-6 7z\" fill=\"#ffb02e\" /></g><circle cx=\"24\" cy=\"27\" r=\"2.8\" fill=\"#14203c\"/><circle cx=\"25\" cy=\"25.9\" r=\"0.9799999999999999\" fill=\"#fff\"/><circle cx=\"40\" cy=\"27\" r=\"2.8\" fill=\"#14203c\"/><circle cx=\"41\" cy=\"25.9\" r=\"0.9799999999999999\" fill=\"#fff\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M44 32l16-13v26z\" fill=\"#ff922b\" /><path d=\"M22 16c6-8 14-7 18-3l-3 7z\" fill=\"#ff922b\" /><ellipse cx=\"27\" cy=\"33\" rx=\"23\" ry=\"17\" fill=\"#ffc53d\"/><path d=\"M29 17c5 9 5 23 0 32M38 20c4 8 4 18 0 26\" fill=\"none\" /></g><circle cx=\"16\" cy=\"29\" r=\"4.5\" fill=\"#fff\"/><circle cx=\"15.5\" cy=\"29\" r=\"2.5\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 39q5 3 9 0\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 34C4 30 3 20 8 13l5 6 6-6c4 8 1 14-3 18zM50 34c10-4 11-14 6-21l-5 6-6-6c-4 8-1 14 3 18z\" fill=\"#ff5c5c\" /><path d=\"M12 44l-8 4M14 50l-7 6M52 44l8 4M50 50l7 6M25 30v-8M39 30v-8\" fill=\"none\" /><ellipse cx=\"32\" cy=\"42\" rx=\"21\" ry=\"14\" fill=\"#ff5c5c\"/><circle cx=\"25\" cy=\"20\" r=\"4.5\" fill=\"#fff\"/><circle cx=\"39\" cy=\"20\" r=\"4.5\" fill=\"#fff\"/></g><circle cx=\"25\" cy=\"20\" r=\"2.2\" fill=\"#14203c\"/><circle cx=\"39\" cy=\"20\" r=\"2.2\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M25 45q7 6 14 0\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 38c-8 4-6 12-10 14 8 4 13-2 15-7 0 6-5 10-6 14 8 1 12-6 13-12 1 5 3 10 6 13 3-3 5-8 6-13 1 6 5 13 13 12-1-4-6-8-6-14 2 5 7 11 15 7-4-2-2-10-10-14z\" fill=\"#b06bf0\" /><path d=\"M32 5c13 0 20 9 20 20 0 7-3 11-4 18H16c-1-7-4-11-4-18C12 14 19 5 32 5z\" fill=\"#b06bf0\" /></g><circle cx=\"23\" cy=\"26\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"24\" cy=\"24.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"41\" cy=\"26\" r=\"3.2\" fill=\"#14203c\"/><circle cx=\"42\" cy=\"24.9\" r=\"1.1199999999999999\" fill=\"#fff\"/><circle cx=\"17\" cy=\"33\" r=\"3.2\" fill=\"#ff9db0\"/><circle cx=\"47\" cy=\"33\" r=\"3.2\" fill=\"#ff9db0\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M27 34q5 4 10 0\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32.0 6.0L40.2 22.7L58.6 25.3L45.3 38.3L48.5 56.7L32.0 48.0L15.5 56.7L18.7 38.3L5.4 25.3L23.8 22.7z\" fill=\"#ff8f3d\"  stroke-width=\"4\"/></g><circle cx=\"26\" cy=\"33\" r=\"2.6\" fill=\"#14203c\"/><circle cx=\"27\" cy=\"31.9\" r=\"0.9099999999999999\" fill=\"#fff\"/><circle cx=\"38\" cy=\"33\" r=\"2.6\" fill=\"#14203c\"/><circle cx=\"39\" cy=\"31.9\" r=\"0.9099999999999999\" fill=\"#fff\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M28 39q4 3 8 0\" fill=\"none\" /></g><circle cx=\"32\" cy=\"17\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"14\" cy=\"29\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"50\" cy=\"29\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"21\" cy=\"49\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"43\" cy=\"49\" r=\"1.8\" fill=\"#fff\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M16 32c-3 8 4 12 0 20M26 32c-3 8 4 14 0 26M38 32c3 8-4 14 0 26M48 32c3 8-4 12 0 20\" fill=\"none\" stroke=\"#e64980\" stroke-width=\"4\"/><path d=\"M8 33C8 16 19 6 32 6s24 10 24 27c-4 5-8 5-12 0-4 5-8 5-12 0-4 5-8 5-12 0-4 5-8 5-12 0z\" fill=\"#ffa8cf\" /></g><circle cx=\"24\" cy=\"23\" r=\"2.8\" fill=\"#14203c\"/><circle cx=\"25\" cy=\"21.9\" r=\"0.9799999999999999\" fill=\"#fff\"/><circle cx=\"40\" cy=\"23\" r=\"2.8\" fill=\"#14203c\"/><circle cx=\"41\" cy=\"21.9\" r=\"0.9799999999999999\" fill=\"#fff\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M28 28q4 3 8 0\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M46 28c0-8-4-12-1-16 5 0 7 3 8 6 2-4 6-5 9-4 0 8-5 12-9 14z\" fill=\"#3b82e0\" /><path d=\"M4 38c0-14 11-20 24-20 14 0 18 10 28 8 2 18-10 30-28 30C12 56 4 49 4 38z\" fill=\"#3b82e0\" /><path d=\"M5 43c10 4 26 4 38-2-1 9-8 15-17 15C14 56 7 51 5 43z\" fill=\"#dcecff\" /><path d=\"M22 17c0-6-3-9-8-9M22 17c0-6 3-9 8-9\" fill=\"none\" stroke=\"#4dabf7\" stroke-width=\"3\"/></g><circle cx=\"16\" cy=\"34\" r=\"2.8\" fill=\"#14203c\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"17\" cy=\"49\" rx=\"6\" ry=\"5\" fill=\"#69db7c\"/><ellipse cx=\"43\" cy=\"49\" rx=\"6\" ry=\"5\" fill=\"#69db7c\"/><ellipse cx=\"54\" cy=\"31\" rx=\"8\" ry=\"7.5\" fill=\"#69db7c\"/><path d=\"M6 44C6 26 16 15 30 15s23 12 23 29z\" fill=\"#2f9e44\" /><path d=\"M22 24h15l6 9-6 9H22l-6-9zM22 24l-3-6M37 24l4-6M16 33l-9 3M43 33l9 3M22 42v2M37 42v2\" fill=\"none\" /></g><circle cx=\"56\" cy=\"29\" r=\"2\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M54 34q3 1 5-1\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 38c8-14 22-20 36-18l-2-14c8 3 13 9 14 17 5 3 8 7 9 12-6 12-18 16-30 15-3 5-8 8-13 8l4-10C14 46 8 42 4 38z\" fill=\"#8fa3bd\" /><path d=\"M27 50C16 48 9 43 4 38c14 3 40 5 56-3-6 12-20 16-33 15z\" fill=\"#fff\" /><path d=\"M42 34v6M38 33v6\" fill=\"none\" /></g><circle cx=\"50\" cy=\"29\" r=\"2.6\" fill=\"#14203c\"/><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M47 42l3-3 2 3 3-4\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 56L20 58l2-7C10 46 4 34 7 24c5-8 14-14 25-14s20 6 25 14c3 10-3 22-15 27l2 7z\" fill=\"#ffb3d1\" /><path d=\"M32 54V12M29 52L17 15M35 52l12-37M25 50L8 26M39 50l17-24\" fill=\"none\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M33 6v38\" fill=\"none\" stroke-width=\"4\"/><path d=\"M36 8c12 8 16 20 17 31H36z\" fill=\"#ff6b6b\" /><path d=\"M29 13C22 20 15 30 12 39h17z\" fill=\"#fff\" /><path d=\"M7 43h50l-8 13H15z\" fill=\"#a8662f\" /></g><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 54c5-5 9-5 14 0s9 5 15 0 10-5 15 0 9 5 14 0v7H3z\" fill=\"#339af0\" /></g>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 60c4-10 14-12 28-12s24 2 28 12z\" fill=\"#8d99ae\" /><path d=\"M24 22h16l4 28H20z\" fill=\"#fff\" /><path d=\"M23 29h18l1 8H22zM21 44h22l1 6H20z\" fill=\"#ff5c5c\" /><path d=\"M25 12h14v10H25z\" fill=\"#ffe066\" /><path d=\"M22 13L32 4l10 9z\" fill=\"#ff5c5c\" /></g><path d=\"M43 14l17-5v15l-17-5zM21 14L4 9v15l17-5z\" fill=\"#ffe066\" opacity=\".75\"/>",
+ "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 22v-9h10v-5\" fill=\"none\" stroke-width=\"4\"/><path d=\"M24 20h16v8H24z\" fill=\"#ffb02e\" /><path d=\"M50 40l9-9v18z\" fill=\"#ffb02e\" /><ellipse cx=\"30\" cy=\"40\" rx=\"25\" ry=\"15\" fill=\"#ffd43b\"/><circle cx=\"18\" cy=\"39\" r=\"5\" fill=\"#a5dcff\"/><circle cx=\"32\" cy=\"39\" r=\"5\" fill=\"#a5dcff\"/><circle cx=\"45\" cy=\"39\" r=\"4\" fill=\"#a5dcff\"/></g><circle cx=\"50\" cy=\"12\" r=\"2.5\" fill=\"#74c0fc\"/><circle cx=\"56\" cy=\"6\" r=\"1.8\" fill=\"#74c0fc\"/>"];
+// album: 3 da 12 disegni, poi si ricomincia in edizione oro, diamante, arcobaleno (senza fine)
+const ALB=["Magia e sport","Gli animali","Il mare"],EDI=["","d'oro","di diamante","arcobaleno"];
+const edi=k=>Math.floor(k/STK.length),svg=k=>`<svg viewBox="0 0 64 64">${STK[k%STK.length]}</svg>`,ecl=k=>"e"+Math.min(edi(k),3);
+const albName=a=>{const d=Math.floor(a/ALB.length);return ALB[a%ALB.length]+(d?` ${EDI[Math.min(d,3)]}${d>3?" "+(d-2):""}`:"")};
+// stelle totali per avere k figurine: 6 l'una nel primo album, 9 nel secondo, poi 12
+const need=k=>Math.min(k,12)*6+Math.max(0,Math.min(k,24)-12)*9+Math.max(0,k-24)*12;
+const STAR=on=>`<svg viewBox="0 0 24 24" class="${on?"":"off"}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#ffc21a" stroke="#e09b00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const got=()=>{let k=0;while(need(k+1)<=K.stars)k++;return k>1?k:+(K.games>=3)};
+const miss=n=>{if(!n){const r=3-K.games;return r===1?"Ancora 1 Sudoku per la tua prima figurina!":`Ancora ${r} Sudoku per la tua prima figurina!`}const L=need(n+1)-K.stars;return `${L===1?"Manca 1 stella":`Mancano ${L} stelle`} per la prossima figurina.`};
+
+const RANK=[[0,"Apprendista"],[12,"Mago"],[30,"Capitano"],[54,"Campione"],[120,"Fuoriclasse"],[210,"Gran Mago"],[324,"Leggenda"]],rk=n=>RANK.filter(r=>n>=r[0]).pop()[1];
+{let h="";for(let k=0;k<60;k++){const z=1+Math.random()*2.5;h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*65}%;width:${z}px;height:${z}px;animation-delay:-${Math.random()*3}s"></i>`}$("sky").innerHTML=h}
+// titolo a colori
+{const cols=["#fff","#8fd0ff","#ffd75e","#fff","#8fd0ff"];let k=0;
+ $("title").innerHTML=[..."Il Sudoku magico di Simone"].map(ch=>ch===" "?" ":`<span style="color:${cols[k++%cols.length]}">${ch}</span>`).join("")}
+
+function geo(n){const br=2,bc=n===4?2:3,N=n*n,r=i=>i/n|0,c=i=>i%n,b=i=>(r(i)/br|0)*(n/bc)+(c(i)/bc|0);
+  const peers=[...Array(N)].map((_,i)=>[...Array(N).keys()].filter(j=>j!==i&&(r(j)===r(i)||c(j)===c(i)||b(j)===b(i))));
+  const units=[];for(let k=0;k<n;k++)units.push([...Array(N).keys()].filter(i=>b(i)===k),[...Array(N).keys()].filter(i=>r(i)===k),[...Array(N).keys()].filter(i=>c(i)===k));
+  return{n,br,bc,N,r,c,b,peers,units}}
+function cand(v,G,i){let u=0;for(const j of G.peers[i])if(v[j])u|=1<<v[j];const a=[];for(let d=1;d<=G.n;d++)if(!(u&1<<d))a.push(d);return a}
+function step(v,G){
+  for(let i=0;i<G.N;i++)if(!v[i]&&cand(v,G,i).length===1)return{i,d:cand(v,G,i)[0],t:"ns"};
+  for(const u of G.units)for(let d=1;d<=G.n;d++){if(u.some(i=>v[i]===d))continue;const ps=u.filter(i=>!v[i]&&cand(v,G,i).includes(d));if(ps.length===1)return{i:ps[0],d,t:"hs",u}}
+  return null}
+function gen(n){
+  const G=geo(n),minC=n===4?6:14,sol=new Array(G.N).fill(0);
+  (function f(i){if(i===G.N)return true;for(const d of shuffle([...Array(n)].map((_,k)=>k+1)))if(G.peers[i].every(j=>sol[j]!==d)){sol[i]=d;if(f(i+1))return true;sol[i]=0}return false})(0);
+  const p=sol.slice();let cl=G.N;
+  const ok=q=>{const v=q.slice();for(;;){if(v.every(Boolean))return true;const s=step(v,G);if(!s)return false;v[s.i]=s.d}};
+  for(const i of shuffle([...Array(G.N).keys()])){if(cl<=minC)break;const k=p[i];p[i]=0;if(ok(p))cl--;else p[i]=k}
+  return{p,sol}}
+
+// suoni sintetizzati, nessun file
+let AC=null;K.snd=K.snd!==false;K.combo=0;
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")AC.resume();return AC}catch(e){return null}}
+// sblocco audio per iPad: al primo tocco riproduce un suono muto dentro il gesto
+function unlock(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}
+  if(a.state==="running")for(const ev of["touchend","click","keydown"])removeEventListener(ev,unlock,true)}
+for(const ev of["touchend","click","keydown"])addEventListener(ev,unlock,true);
+function tone(f,t0,dur,type,vol,r){const a=ac();if(!a)return;if(a.state!=="running"&&!r){a.resume().then(()=>tone(f,t0,dur,type,vol,1)).catch(()=>{});return}const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+const SCALE=[523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5,1568,1760];
+// scivolata di tono (fischietto a coulisse, molla, bolla)
+function slide(f1,f2,t0,d,type,vol,vib){const a=ac();if(!a||a.state!=="running")return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=f1*.09;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.015);g.gain.setValueAtTime(vol||.12,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+// scorreggia: [durata, tono iniziale, tono finale, borbottio al secondo]
+const FART=[[.55,115,62,26],[.28,165,105,34],[1,88,50,17],[.75,82,150,22]];let lastF=-1;
+function fart(k){const a=ac();if(!a||a.state!=="running")return;if(k===undefined){do k=Math.random()*FART.length|0;while(k===lastF);lastF=k}
+  const [d,f1,f2,w]=FART[k],R=a.sampleRate,L=R*d|0,b=a.createBuffer(1,L,R),x=b.getChannelData(0);let ph=0,wp=0,j=0,jt=0,lp=0;
+  for(let i=0;i<L;i++){const q=i/L;if(i%700===0)jt=(Math.random()-.5)*.34;j+=(jt-j)*.004;
+    ph+=(f1+(f2-f1)*q)*(1+j)/R;wp+=w*(1+j*1.5)*(1-.35*q)/R;
+    const p=ph%1,pulse=Math.exp(-p*5)*2-.55,flap=.35+.65*Math.pow(.5+.5*Math.sin(wp*6.283),1.6);
+    const y=(pulse+(Math.random()*2-1)*.22*Math.exp(-p*3))*flap*Math.min(1,q*30)*Math.min(1,(1-q)*7);lp+=(y-lp)*.17;x[i]=lp}
+  let m=0;for(const v of x)m=Math.max(m,Math.abs(v));const n=a.createBufferSource(),g=a.createGain();n.buffer=b;g.gain.value=.55/(m||1);n.connect(g).connect(a.destination);n.start()}
+const SND={
+  tap:()=>slide(420,900,0,.07,"sine",.07),
+  ok:()=>{const f=SCALE[Math.min(K.combo,SCALE.length-1)];tone(f,0,.35,"triangle",.16);[3,4,5].forEach((m,k)=>tone(f*m,.05+k*.04,.14,"sine",.022))},
+  no:()=>fart(),
+  hint:()=>{slide(500,1300,0,.32,"sine",.1);slide(1300,850,.34,.2,"sine",.09)},
+  win:()=>{[523.3,659.3,784,1046.5].forEach((f,k)=>tone(f,k*.12,.4,"triangle",.15));[523.3,659.3,784,1046.5].forEach(f=>tone(f,.55,1.1,"sine",.07));[2093,2637,3136,2637,3136].forEach((f,k)=>tone(f,.6+k*.09,.25,"sine",.04))},
+  unit:()=>{[0,.13,.26].forEach((t,k)=>slide(260+k*110,620+k*200,t,.16,"triangle",.13,18));tone(1568,.44,.4,"triangle",.09)},
+  sticker:()=>{slide(350,1900,0,.55,"sine",.1);[1568,1976,2349].forEach((f,k)=>tone(f,.58+k*.08,.3,"triangle",.08))},
+  whistle:()=>{for(const [t,d] of [[0,.13],[.18,.34]])for(let k=0;k<d/.03;k++)tone(k%2?2350:2100,t+k*.03,.05,"triangle",.09)},
+  crowd:()=>{const a=ac();if(!a)return;const t=a.currentTime+.9,L=a.sampleRate*2.4|0,b=a.createBuffer(1,L,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;
+    const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=b;f.type="bandpass";f.frequency.value=850;f.Q.value=.7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.25);g.gain.linearRampToValueAtTime(.12,t+1.3);g.gain.linearRampToValueAtTime(0,t+2.3);n.connect(f).connect(g).connect(a.destination);n.start(t)},
+  fly:()=>[659,784,988,1175,1568,1976].forEach((f,k)=>tone(f,k*.13,.3,"sine",.07)),
+  boom:()=>{const a=ac();if(!a||a.state!=="running")return;const t=a.currentTime,L=a.sampleRate*.5|0,b=a.createBuffer(1,L,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3);const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=b;f.type="lowpass";f.frequency.value=650;g.gain.value=.22;n.connect(f).connect(g).connect(a.destination);n.start(t)},
+  champ:()=>{[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.08,.16],[698,1.26,.16],[784,1.44,.5],[698,1.98,.16],[784,2.16,.16],[1047,2.34,1.1]].forEach(([f,t,d])=>{tone(f,t,d+.12,"triangle",.14);tone(f*1.5,t,d+.1,"sine",.05)})},
+  open:()=>{slide(300,780,0,.14,"sine",.1);slide(780,520,.15,.1,"sine",.07)}
+};
+const play=k=>{if(K.snd)SND[k]()};
+let G,H=null,gid=0;
+const B=$("b");
+const msg=(t,cheer)=>{$("msgt").textContent=t;const m=$("msg");m.classList.remove("cheer");if(cheer){void m.offsetWidth;m.classList.add("cheer")}};
+const anim=(i,c)=>{const el=B.children[i];el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+function newGame(n){gid++;$("goal").hidden=true;K.n=n;K.combo=0;const g=gen(n);K.p=g.p;K.sol=g.sol;K.v=g.p.slice();K.sel=-1;K.h=0;K.won=false;H=null;save();build();msg("Tocca una casella vuota, poi un numero.")}
+function build(){
+  G=geo(K.n);B.style.gridTemplateColumns=`repeat(${K.n},minmax(0,1fr))`;B.style.gridTemplateRows=`repeat(${K.n},minmax(0,1fr))`;document.body.style.setProperty("--n",K.n);
+  B.innerHTML=[...Array(G.N)].map((_,i)=>{const r=G.r(i),c=G.c(i);let cl="c";
+    cl+=c===K.n-1?" er":"";cl+=r===K.n-1?" eb":"";
+    return`<div class="${cl}" data-i="${i}" role="gridcell"></div>`}).join("");
+  {let h="";for(let k=G.bc;k<K.n;k+=G.bc)h+=`<i class="v" style="left:${k/K.n*100}%"></i>`;for(let k=G.br;k<K.n;k+=G.br)h+=`<i class="h" style="top:${k/K.n*100}%"></i>`;$("lines").innerHTML=h}
+  $("pad").innerHTML=[...Array(K.n)].map((_,k)=>`<button class="d k${k+1}" data-d="${k+1}">${k+1}</button>`).join("");
+  document.querySelectorAll(".size button").forEach(b=>b.classList.toggle("cur",+b.dataset.n===K.n));
+  draw();
+}
+function draw(){
+  const sel=H?H.i:K.sel,tint=new Set(H?H.area:[]);
+  for(let i=0;i<G.N;i++){const el=B.children[i],v=K.v[i];
+    el.classList.toggle("sel",i===sel);
+    el.classList.toggle("tint",H?tint.has(i):sel>=0&&!K.v[sel]&&i!==sel&&(G.r(i)===G.r(sel)||G.c(i)===G.c(sel)||G.b(i)===G.b(sel)));
+    for(let d=1;d<=6;d++)el.classList.toggle("k"+d,v===d);
+    el.textContent=v||""}
+  $("stars").textContent=wallet();drawCoc();if(K.vis===undefined||K.vis>got())K.vis=got();$("alb").classList.toggle("nuovo",got()>K.vis);
+}
+const done=()=>K.v.every((x,k)=>x===K.sol[k]);
+function cascade(list,c,step,ms){list.forEach((i,k)=>{const el=B.children[i];el.classList.remove(c);void el.offsetWidth;el.style.animationDelay=k*step+"ms";el.classList.add(c)});setTimeout(()=>list.forEach(i=>{const el=B.children[i];if(el){el.classList.remove(c);el.style.animationDelay=""}}),list.length*step+ms)}
+function unitFx(i){
+  if(done())return;
+  const ks=G.units.map((u,k)=>k).filter(k=>G.units[k].includes(i)&&G.units[k].every(j=>K.v[j]===K.sol[j]));if(!ks.length)return;
+  const us=ks.map(k=>G.units[k]),name=["Riquadro finito!","Riga finita!","Colonna finita!"][ks[0]%3];
+  const d=k=>Math.abs(G.r(k)-G.r(i))+Math.abs(G.c(k)-G.c(i));
+  const set=[...new Set(us.flat())].sort((a,b)=>d(a)-d(b));
+  setTimeout(()=>{cascade(set,"uw",45,900);play("unit");msg(ks.length>1?"Doppietta! Più file insieme!":name,1)},120);
+}
+function finale(){const all=[...Array(G.N).keys()].sort((a,b)=>(G.r(a)+G.c(a))-(G.r(b)+G.c(b)));cascade(all,"wv",50,800);const id=gid,ms=all.length*50+500;
+  setTimeout(()=>{if(id!==gid)return;const g=$("goal");g.hidden=false;g.classList.add("in");play("fly");play("crowd")},ms);
+  setTimeout(()=>{$("goal").hidden=true;if(id===gid)win()},ms+2300)}
+function put(d){
+  if(K.won)return;const i=K.sel;
+  if(i<0||K.v[i]){msg("Prima tocca una casella vuota.");return}
+  if(d!==K.sol[i]){K.combo=0;play("no");anim(i,"shake");msg(["Ops, che puzza! Prova un altro numero.","Prrr! Non è lui. Riprova!","Chi è stato? Guarda bene la riga e la colonna.","Quasi! Prova un altro numero."][Math.random()*4|0]);return}
+  K.v[i]=d;H=null;K.sel=-1;draw();anim(i,"pop");play("ok");K.combo++;save();
+  msg(["Giusto!","Bravo!","Che tiro!","Incantesimo riuscito!","Grande bracciata!"][Math.random()*5|0],1);
+  if(done())setTimeout(finale,300);else unitFx(i);
+}
+function hint(){
+  if(K.won)return;
+  if(H){K.v[H.i]=H.d;K.h++;const i=H.i;play("ok");msg(`Era il ${H.d}!`);H=null;K.sel=-1;draw();anim(i,"pop");save();if(done())setTimeout(finale,300);else unitFx(i);return}
+  const s=step(K.v,G);if(!s)return;
+  play("hint");
+  H={...s,area:s.t==="hs"?s.u:G.peers[s.i]};K.sel=s.i;
+  msg(s.t==="hs"?`Nella parte colorata il ${s.d} può stare solo nella casella gialla.`:"Guarda la casella gialla: quale numero manca nella sua riga, colonna e riquadro?");
+  draw();
+}
+function win(){
+  K.won=true;const st=K.h===0?3:K.h<=2?2:1,before=got();const r0=rk(K.stars);K.stars+=st;const r1=rk(K.stars);K.games++;save();draw();
+  const after=got();
+  $("ws").innerHTML=[0,1,2].map(k=>STAR(k<st)).join("");
+  $("wt").textContent=["Bravo Simone!","Grande Simone!","Che magia!","Campione!"][Math.random()*4|0];
+  {$("wp").textContent=after>before?(after%36===0?"Hai finito anche l'ultimo album! Preparati alla festa...":after%12===0?`Album "${albName(after/12-1)}" completo! Ora si apre: ${albName(after/12)}.`:"Hai vinto una figurina nuova!"):miss(after)}
+  $("wr").textContent=r1!==r0?`Nuovo grado: ${r1}!`:`Grado: ${r1}`;$("wr").classList.toggle("up",r1!==r0);
+  $("wstk").innerHTML=after>before?`<div class="stk ${ecl(after-1)}">${svg(after-1)}</div>`+(after%12===0?coc(after/12-1,"wcoc"):""):"";
+  $("win").hidden=false;if(due()){const id=K.games;setTimeout(()=>{if(K.won&&K.games===id&&due())champion()},4500)}confetti();play("win");if(after>before)setTimeout(()=>play("sticker"),1300);
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("conf"),col=["#0a0f24","#1f7dff","#6cc0ff","#ffc53d","#1f7dff","#fff"];
+  c.innerHTML=[...Array(70)].map(()=>`<i style="left:${Math.random()*100}%;background:${col[Math.random()*6|0]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.6}s"></i>`).join("");
+  setTimeout(()=>{c.innerHTML=""},4800);
+}
+// coccarde: una per ogni album completo
+const CC=[["#6cc0ff","#1f7dff"],["#37b24d","#1d7a33"],["#22b8cf","#0b7285"]],CE=[null,["#ffc53d","#c98a00"],["#bdeefc","#4aa8d8"],["#ff8fb0","#8b5cf6"]];
+const coc=(a,cl="")=>{const [x,y]=CE[Math.min(Math.floor(a/3),3)]||CC[a%3];let t="";for(let i=0;i<12;i++)t+=`<circle cx="${(20+13*Math.cos(i*Math.PI/6)).toFixed(1)}" cy="${(18+13*Math.sin(i*Math.PI/6)).toFixed(1)}" r="4.6" fill="${i%2?x:y}"/>`;
+  return `<svg class="${cl}" viewBox="0 0 40 50"><path d="M12 26L7 47l7-3 5 5 2-19zM28 26l5 21-7-3-5 5-2-19z" fill="${y}"/>${t}<circle cx="20" cy="18" r="13" fill="${x}"/><circle cx="20" cy="18" r="9.500" fill="#fff"/><text x="20" y="22.600" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">${a%3+1}</text></svg>`};
+const cup=(n,cl)=>`<svg class="${cl}" viewBox="0 0 40 50"><path d="M9 10H3c-1 9 3 14 9 15M31 10h6c1 9-3 14-9 15" fill="none" stroke="#e09b00" stroke-width="3.5"/><path d="M8 5h24v12c0 9-5 14-12 14S8 26 8 17z" fill="#ffc53d" stroke="#c98a00" stroke-width="2"/><path d="M18 31h4v7h-4zM11 38h18v7H11z" fill="#e09b00"/><text x="20" y="22.500" text-anchor="middle" font-size="14" font-weight="700" fill="#5c3b00">${n}</text></svg>`;
+// un campionato = 3 album (3 coccarde); K.ch = campionati gia festeggiati
+let cseen=null;
+const won3=()=>Math.floor(got()/36);
+function drawCoc(){const n=Math.floor(got()/12),ch=Math.min(K.ch||0,won3()),key=ch+"/"+n;if(key===cseen)return;const old=cseen===null?n:+cseen.split("/")[1],from=Math.max(ch*3,n-6),b=$("coc");
+  b.hidden=!n;document.body.classList.toggle("hc",n>0);const k=n-ch*3;b.setAttribute("aria-label",`Campionati vinti: ${ch}. Coccarde: ${k} su 3`);
+  b.innerHTML=(ch?cup(ch,"cup1"):"")+[...Array(n-from)].map((_,j)=>coc(from+j,from+j>=old?"new":"")).join("");cseen=key}
+// obiettivo a tutto schermo: all'apertura e ogni volta che cambia
+const mKey=()=>{const n=got();return n?"a"+Math.floor(n/12):"primo"};let mSeen="";
+function mission(){const n=got(),a=Math.floor(n/12),h=n-a*12;mSeen=mKey();$("ms").className=n?"slots s12":"slots";
+  if(!n){const r=3-K.games;$("mt").textContent=r===3?"Completa 3 Sudoku e vinci una figurina!":r===1?"Completa ancora 1 Sudoku e vinci una figurina!":`Completa ancora ${r} Sudoku e vinci una figurina!`;
+    $("ms").innerHTML=[0,1,2].map(k=>`<i>${STAR(k<K.games)}</i>`).join("");$("mp").textContent=K.games?`Fatti: ${K.games} su 3`:""}
+  else{$("mt").textContent="Completa l'album!";$("ms").innerHTML=[...Array(12)].map((_,j)=>`<i class="${j<h?ecl(a*12+j):""}">${j<h?svg(a*12+j):"?"}</i>`).join("");$("mp").textContent=`${albName(a)}: ${h} su 12`}
+  $("mis").hidden=false}
+const mCheck=()=>{if(mKey()!==mSeen)mission()};
+$("mgo").onclick=()=>{$("mis").hidden=true;if(!Object.keys(K.own||{}).length&&wallet()>=5)msg("Toccami: con le tue stelle puoi vestirmi!",1);play("whistle")};
+// === ADDIZIONE PER L'AIUTO === totale sempre da 2 a 99; K.som = somme gia risolte
+let SO=null;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function newSum(){const n=K.som||0;let a,b;
+  if(n<5){const t=rnd(5,20);a=rnd(1,t-1);b=t-a}                                   // si comincia entro il 20
+  else if(n<15){do{a=rnd(10,89);b=rnd(2,99-a)}while(a%10+b%10>9)}                 // fino a 99, senza riporto
+  else{const t=rnd(20,99);a=rnd(1,t-1);b=t-a}                                     // tutte, anche con il riporto
+  return{a,b,x:"",err:0,ok:false}}
+function sumUI(){$("sq").textContent=`${SO.a} + ${SO.b} =`;$("so").textContent=SO.x||"?";$("so").className=SO.ok?"si":"";$("kp").querySelector(".ok").disabled=!SO.x||SO.ok}
+function askSum(){SO=newSum();$("sa").textContent="Scrivi il risultato, poi tocca il segno verde.";sumUI();$("som").hidden=false;play("hint")}
+function sumTip(){const {a,b}=SO,A=a-a%10,B=b-b%10,u=a%10+b%10;
+  if(a<10&&b<10||!A&&!B)return `Parti da ${Math.max(a,b)} e conta avanti di ${Math.min(a,b)}.`;
+  if(A&&B)return `Prima le decine: ${A} + ${B} = ${A+B}. Poi le unità: ${a%10} + ${b%10} = ${u}. Ora mettile insieme!`;
+  return `Tieni da parte ${A+B}. Fai le unità: ${a%10} + ${b%10} = ${u}. Ora mettile insieme!`}
+function sumKey(k){if(!SO||SO.ok)return;
+  if(k==="del"){SO.x=SO.x.slice(0,-1);play("tap")}
+  else if(k==="ok"){if(!SO.x)return;
+    if(+SO.x===SO.a+SO.b){SO.ok=true;K.som=(K.som||0)+1;save();$("sa").textContent="Bravissimo! Ecco il tuo aiuto.";sumUI();play("unit");const me=SO;setTimeout(()=>{if(SO!==me)return;SO=null;$("som").hidden=true;hint()},1100);return}
+    SO.err++;SO.x="";play("no");const o=$("sop");o.classList.remove("shake");void o.offsetWidth;o.classList.add("shake");
+    $("sa").textContent=SO.err<2?"Quasi! Riprova con calma.":sumTip()}
+  else{if(SO.x.length<2&&!(k==="0"&&!SO.x))SO.x+=k;play("tap")}
+  sumUI()}
+$("kp").innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join("")+'<button data-k="del" aria-label="Cancella"><svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-7-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="Conferma"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 6"/></svg></button>';
+$("kp").addEventListener("click",e=>{const b=e.target.closest("button");if(b)sumKey(b.dataset.k)});
+$("sx").onclick=()=>{SO=null;$("som").hidden=true;play("tap")};
+addEventListener("keydown",e=>{if($("som").hidden)return;if(/^[0-9]$/.test(e.key))sumKey(e.key);else if(e.key==="Backspace")sumKey("del");else if(e.key==="Enter"){e.preventDefault();sumKey("ok")}else if(e.key==="Escape")$("sx").click()});
+// === ARMADIO === le stelle spese (K.spent) non tolgono nulla ad album, gradi e coccarde
+const MASC="<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M16 24L4 14c0 9 2 16 9 21zM48 24l12-10c0 9-2 16-9 21z\" fill=\"#8be3c0\"/><path d=\"M22 14L17 3l11 7zM42 14l5-11-11 7z\" fill=\"#ffc53d\"/><path d=\"M28 10l4-7 4 7z\" fill=\"#ff8a3d\"/><path d=\"M32 9c13 0 19 8 19 18 0 5-1 8-3 11 0 7-7 11-16 11s-16-4-16-11c-2-3-3-6-3-11C13 17 19 9 32 9z\" fill=\"#2fb98a\"/><path d=\"M32 31c9 0 14 3 14 8s-6 9-14 9-14-4-14-9 5-8 14-8z\" fill=\"#c9f5e2\"/></g><g fill=\"#fff\" stroke=\"#14203c\" stroke-width=\"1.6\"><ellipse cx=\"24\" cy=\"23\" rx=\"5.5\" ry=\"6.5\"/><ellipse cx=\"40\" cy=\"23\" rx=\"5.5\" ry=\"6.5\"/></g><g fill=\"#14203c\"><circle cx=\"25\" cy=\"24\" r=\"3.2\"/><circle cx=\"39\" cy=\"24\" r=\"3.2\"/><circle cx=\"28\" cy=\"35\" r=\"1.3\"/><circle cx=\"36\" cy=\"35\" r=\"1.3\"/></g><g fill=\"#fff\"><circle cx=\"26\" cy=\"22.6\" r=\"1.1\"/><circle cx=\"40\" cy=\"22.6\" r=\"1.1\"/></g><path d=\"M25 40q7 6 14 0\" fill=\"none\" stroke=\"#14203c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M28 41.6l1.6 3 1.6-2z\" fill=\"#fff\"/><g stroke=\"#14203c\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M14 47c10 6 26 6 36 0l2 8c-12 7-28 7-40 0z\" fill=\"#1f7dff\"/><path d=\"M19 49.5l-1 8 6 1.7 .6-7.8zM30 51.6v8.2h6v-8.4zM42 50.5l1.6 7.8 5.6-2.2-2.4-7.4z\" fill=\"#14203c\"/><path d=\"M40 57l1 7h8l-2-9z\" fill=\"#1f7dff\"/></g>";
+const DR=[{"id": "berretto", "s": "h", "n": "Berretto", "c": 5, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-13 0C-13-13 13-13 13 0z\" fill=\"#ff5c5c\" /><path d=\"M4 0h18c0 4-8 5-18 3z\" fill=\"#d92f2f\" /><circle cx=\"0\" cy=\"-10\" r=\"1.8\" fill=\"#fff\"/></g></g>"},
+ {"id": "festa", "s": "h", "n": "Cappello da festa", "c": 8, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-10 1L0-22 10 1z\" fill=\"#ffd43b\" /><path d=\"M-7-6L7-3M-4-13l8 3\" fill=\"none\" /><circle cx=\"0\" cy=\"-23\" r=\"3.6\" fill=\"#ff6b9d\"/></g><circle cx=\"-3\" cy=\"-1.5\" r=\"1.6\" fill=\"#1f7dff\"/><circle cx=\"3\" cy=\"-8\" r=\"1.6\" fill=\"#e03131\"/></g>"},
+ {"id": "pirata", "s": "h", "n": "Cappello da pirata", "c": 10, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 0c2-4 6-6 9-7 2-12 20-12 22 0 3 1 7 3 9 7-12 4-28 4-40 0z\" fill=\"#2b3350\" /></g><circle cx=\"0\" cy=\"-6\" r=\"3.6\" fill=\"#fff\"/><circle cx=\"-1.3\" cy=\"-6.3\" r=\"1\" fill=\"#14203c\"/><circle cx=\"1.3\" cy=\"-6.3\" r=\"1\" fill=\"#14203c\"/><path d=\"M-6 0l12-3M-6-3L6 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\"/></g>"},
+ {"id": "cilindro", "s": "h", "n": "Cilindro", "c": 16, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-10-1l-1-19h22l-1 19z\" fill=\"#3d3a5c\" /><path d=\"M-10.500-7h21l-.4 6h-20.200z\" fill=\"#e03e8c\" /><ellipse cx=\"0\" cy=\"0\" rx=\"17\" ry=\"3.4\" fill=\"#3d3a5c\"/></g></g>"},
+ {"id": "natale", "s": "h", "n": "Cappello di Natale", "c": 20, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-12-2C-10-16 4-22 19-9c-4-1-7 1-7 7z\" fill=\"#e03131\" /><circle cx=\"20\" cy=\"-7\" r=\"4\" fill=\"#fff\"/><rect x=\"-15\" y=\"-4\" width=\"30\" height=\"7\" rx=\"3.5\" fill=\"#fff\"/></g></g>"},
+ {"id": "mago", "s": "h", "n": "Cappello da mago", "c": 28, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-10 0C-6-10-4-20 6-27c-1 10 2 18 5 27z\" fill=\"#5f3dc4\" /><ellipse cx=\"0\" cy=\"0\" rx=\"18\" ry=\"3.8\" fill=\"#5f3dc4\"/></g><path d=\"M1.0 -14.0L2.1 -11.5L4.8 -11.2L2.7 -9.4L3.4 -6.8L1.0 -8.2L-1.4 -6.8L-0.7 -9.4L-2.8 -11.2L-0.1 -11.5z\" fill=\"#ffd43b\" /><path d=\"M5.0 -21.2L5.6 -19.8L7.1 -19.7L5.9 -18.7L6.3 -17.2L5.0 -18.0L3.7 -17.2L4.1 -18.7L2.9 -19.7L4.4 -19.8z\" fill=\"#ffd43b\" /></g>"},
+ {"id": "corona", "s": "h", "n": "Corona d'oro", "c": 45, "b": 0, "d": "<g transform=\"translate(32 13)\"><g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-13 1l-2-17 8 7 7-12 7 12 8-7-2 17z\" fill=\"#ffc53d\" /></g><circle cx=\"0\" cy=\"-4\" r=\"2.4\" fill=\"#e03131\"/><circle cx=\"-8\" cy=\"-3.5\" r=\"1.8\" fill=\"#1f7dff\"/><circle cx=\"8\" cy=\"-3.5\" r=\"1.8\" fill=\"#2f9e44\"/></g>"},
+ {"id": "tondi", "s": "g", "n": "Occhiali tondi", "c": 6, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M29 22q3-2 6 0M16 21l-4-2M48 21l4-2\" fill=\"none\" /><circle cx=\"23.5\" cy=\"23\" r=\"6.8\" fill=\"#bfe6ff88\"/><circle cx=\"40.5\" cy=\"23\" r=\"6.8\" fill=\"#bfe6ff88\"/></g>"},
+ {"id": "sole", "s": "g", "n": "Occhiali da sole", "c": 12, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M29 22q3-2 6 0M16 21l-4-2M48 21l4-2\" fill=\"none\" /><path d=\"M16.0 18h15c0 7-2 11-7.5 11s-7.5-4-7.5-11z\" fill=\"#1b2238\" /><path d=\"M19.5 21l3-1\" stroke=\"#fff\"/><path d=\"M33.0 18h15c0 7-2 11-7.5 11s-7.5-4-7.5-11z\" fill=\"#1b2238\" /><path d=\"M36.5 21l3-1\" stroke=\"#fff\"/></g>"},
+ {"id": "nuoto", "s": "g", "n": "Occhialini da nuoto", "c": 18, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M29 22q3-2 6 0M16 21l-4-2M48 21l4-2\" fill=\"none\" /><ellipse cx=\"23.5\" cy=\"23\" rx=\"7.6\" ry=\"5.8\" fill=\"#1fb6ff\"/><path d=\"M19.5 21l3-1\" stroke=\"#fff\"/><ellipse cx=\"40.5\" cy=\"23\" rx=\"7.6\" ry=\"5.8\" fill=\"#1fb6ff\"/><path d=\"M36.5 21l3-1\" stroke=\"#fff\"/></g>"},
+ {"id": "stelle", "s": "g", "n": "Occhiali a stella", "c": 24, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M29 22q3-2 6 0M16 21l-4-2M48 21l4-2\" fill=\"none\" /><path d=\"M23.5 13.5L26.0 19.5L32.5 20.1L27.6 24.3L29.1 30.7L23.5 27.3L17.9 30.7L19.4 24.3L14.5 20.1L21.0 19.5z\" fill=\"#ffd43b\" /><path d=\"M40.5 13.5L43.0 19.5L49.5 20.1L44.6 24.3L46.1 30.7L40.5 27.3L34.9 30.7L36.4 24.3L31.5 20.1L38.0 19.5z\" fill=\"#ffd43b\" /></g>"},
+ {"id": "arco", "s": "g", "n": "Occhiali arcobaleno", "c": 34, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M29 22q3-2 6 0M16 21l-4-2M48 21l4-2\" fill=\"none\" /><circle cx=\"23.5\" cy=\"23\" r=\"7.4\" fill=\"url(#rbw)\"/><circle cx=\"40.5\" cy=\"23\" r=\"7.4\" fill=\"url(#rbw)\"/></g>"},
+ {"id": "papillon", "s": "b", "n": "Papillon", "c": 5, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 51l-10-6v12zM32 51l10-6v12z\" fill=\"#ff4d8d\" /><circle cx=\"32\" cy=\"51\" r=\"2.8\" fill=\"#ffd43b\"/></g>"},
+ {"id": "medaglia", "s": "b", "n": "Medaglia", "c": 10, "b": 0, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M20.1 45L32 56L43.9 45\" fill=\"none\" stroke=\"#1f7dff\" stroke-width=\"3.6\"/><circle cx=\"32\" cy=\"58\" r=\"6.2\" fill=\"#ffc53d\"/></g><path d=\"M32.0 54.2L33.0 56.6L35.6 56.8L33.6 58.5L34.2 61.1L32.0 59.7L29.8 61.1L30.4 58.5L28.4 56.8L31.0 56.6z\" fill=\"#fff\" />"},
+ {"id": "collana", "s": "b", "n": "Collana di fiori", "c": 14, "b": 0, "d": "<circle cx=\"51.9\" cy=\"48.0\" r=\"2.5\" fill=\"#ff8fc7\"/><circle cx=\"49.9\" cy=\"50.7\" r=\"2.5\" fill=\"#ff8fc7\"/><circle cx=\"46.7\" cy=\"49.7\" r=\"2.5\" fill=\"#ff8fc7\"/><circle cx=\"46.7\" cy=\"46.3\" r=\"2.5\" fill=\"#ff8fc7\"/><circle cx=\"49.9\" cy=\"45.3\" r=\"2.5\" fill=\"#ff8fc7\"/><circle cx=\"49.0\" cy=\"48.0\" r=\"2.0\" fill=\"#ffe066\"/><circle cx=\"49.6\" cy=\"52.0\" r=\"2.5\" fill=\"#ffd43b\"/><circle cx=\"47.6\" cy=\"54.7\" r=\"2.5\" fill=\"#ffd43b\"/><circle cx=\"44.4\" cy=\"53.7\" r=\"2.5\" fill=\"#ffd43b\"/><circle cx=\"44.4\" cy=\"50.3\" r=\"2.5\" fill=\"#ffd43b\"/><circle cx=\"47.6\" cy=\"49.3\" r=\"2.5\" fill=\"#ffd43b\"/><circle cx=\"46.7\" cy=\"52.0\" r=\"2.0\" fill=\"#ffe066\"/><circle cx=\"43.4\" cy=\"54.9\" r=\"2.5\" fill=\"#ff6b6b\"/><circle cx=\"41.4\" cy=\"57.6\" r=\"2.5\" fill=\"#ff6b6b\"/><circle cx=\"38.2\" cy=\"56.6\" r=\"2.5\" fill=\"#ff6b6b\"/><circle cx=\"38.2\" cy=\"53.2\" r=\"2.5\" fill=\"#ff6b6b\"/><circle cx=\"41.4\" cy=\"52.2\" r=\"2.5\" fill=\"#ff6b6b\"/><circle cx=\"40.5\" cy=\"54.9\" r=\"2.0\" fill=\"#ffe066\"/><circle cx=\"34.9\" cy=\"56.0\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"32.9\" cy=\"58.7\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"29.7\" cy=\"57.7\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"29.7\" cy=\"54.3\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"32.9\" cy=\"53.3\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"32.0\" cy=\"56.0\" r=\"2.0\" fill=\"#ffe066\"/><circle cx=\"26.4\" cy=\"54.9\" r=\"2.5\" fill=\"#c49bff\"/><circle cx=\"24.4\" cy=\"57.6\" r=\"2.5\" fill=\"#c49bff\"/><circle cx=\"21.2\" cy=\"56.6\" r=\"2.5\" fill=\"#c49bff\"/><circle cx=\"21.2\" cy=\"53.2\" r=\"2.5\" fill=\"#c49bff\"/><circle cx=\"24.4\" cy=\"52.2\" r=\"2.5\" fill=\"#c49bff\"/><circle cx=\"23.5\" cy=\"54.9\" r=\"2.0\" fill=\"#ffe066\"/><circle cx=\"20.2\" cy=\"52.0\" r=\"2.5\" fill=\"#74c0fc\"/><circle cx=\"18.2\" cy=\"54.7\" r=\"2.5\" fill=\"#74c0fc\"/><circle cx=\"15.0\" cy=\"53.7\" r=\"2.5\" fill=\"#74c0fc\"/><circle cx=\"15.0\" cy=\"50.3\" r=\"2.5\" fill=\"#74c0fc\"/><circle cx=\"18.2\" cy=\"49.3\" r=\"2.5\" fill=\"#74c0fc\"/><circle cx=\"17.3\" cy=\"52.0\" r=\"2.0\" fill=\"#ffe066\"/><circle cx=\"17.9\" cy=\"48.0\" r=\"2.5\" fill=\"#ff922b\"/><circle cx=\"15.9\" cy=\"50.7\" r=\"2.5\" fill=\"#ff922b\"/><circle cx=\"12.7\" cy=\"49.7\" r=\"2.5\" fill=\"#ff922b\"/><circle cx=\"12.7\" cy=\"46.3\" r=\"2.5\" fill=\"#ff922b\"/><circle cx=\"15.9\" cy=\"45.3\" r=\"2.5\" fill=\"#ff922b\"/><circle cx=\"15.0\" cy=\"48.0\" r=\"2.0\" fill=\"#ffe066\"/>"},
+ {"id": "rosso", "s": "b", "n": "Mantello rosso", "c": 22, "b": 1, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M15 45C7 53 2 59 1 66q7-3 16 0t16 0t16 0t16 0C62 59 57 53 49 45z\" fill=\"#e03131\" /></g>"},
+ {"id": "notte", "s": "b", "n": "Mantello stellato", "c": 32, "b": 1, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M15 45C7 53 2 59 1 66q7-3 16 0t16 0t16 0t16 0C62 59 57 53 49 45z\" fill=\"#3b2a9e\" /></g><path d=\"M10.0 56.6L10.9 58.8L13.2 58.9L11.5 60.5L12.0 62.8L10.0 61.5L8.0 62.8L8.5 60.5L6.8 58.9L9.1 58.8z\" fill=\"#ffd43b\" /><path d=\"M54.0 56.6L54.9 58.8L57.2 58.9L55.5 60.5L56.0 62.8L54.0 61.5L52.0 62.8L52.5 60.5L50.8 58.9L53.1 58.8z\" fill=\"#ffd43b\" /><path d=\"M14.0 51.2L14.5 52.3L15.7 52.4L14.8 53.3L15.1 54.5L14.0 53.8L12.9 54.5L13.2 53.3L12.3 52.4L13.5 52.3z\" fill=\"#fff\" /><path d=\"M50.0 51.2L50.5 52.3L51.7 52.4L50.8 53.3L51.1 54.5L50.0 53.8L48.9 54.5L49.2 53.3L48.3 52.4L49.5 52.3z\" fill=\"#fff\" />"},
+ {"id": "ali", "s": "b", "n": "Ali magiche", "c": 50, "b": 1, "d": "<g stroke=\"#14203c\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M19 51C7 21 -7 21 -4 37C-3 45 5 49 19 51zM19 51C5 49 -3 59 6 62C12 63 17 57 19 51z\" fill=\"url(#rbw)\" /><path d=\"M45 51C57 21 71 21 68 37C67 45 59 49 45 51zM45 51C59 49 67 59 58 62C52 63 47 57 45 51z\" fill=\"url(#rbw)\" /></g>"}];
+const byId=id=>DR.find(d=>d.id===id),wallet=()=>K.stars-(K.spent||0);
+const dressed=w=>{const L=["b","g","h"].map(x=>byId((w||{})[x])).filter(Boolean);return L.filter(d=>d.b).map(d=>d.d).join("")+MASC+L.filter(d=>!d.b).map(d=>d.d).join("")};
+const paintM=()=>document.querySelectorAll(".mas").forEach(e=>e.innerHTML=dressed(K.wear));
+let sTab="h",sTry=null;
+function shop(){
+  K.own=K.own||{};K.wear=K.wear||{};const w={...K.wear};if(sTry)w[sTry.s]=sTry.id;
+  $("sw").textContent=wallet();$("spv").innerHTML=dressed(w);
+  const b=$("sbuy");
+  if(sTry){const L=sTry.c-wallet();$("sn").textContent=sTry.n;b.hidden=false;b.disabled=L>0;b.textContent=L>0?(L===1?"Ti manca 1 stella":`Ti mancano ${L} stelle`):`Compra: ${sTry.c} stelle`}
+  else{b.hidden=true;$("sn").textContent=Object.values(K.wear).some(Boolean)?"Che eleganza!":"Tocca qualcosa per provarlo!"}
+  document.querySelectorAll(".tabs button").forEach(t=>t.classList.toggle("on",t.dataset.s===sTab));
+  $("its").innerHTML=DR.filter(d=>d.s===sTab).map(d=>{const own=K.own[d.id],on=K.wear[d.s]===d.id;
+    return `<button data-i="${d.id}" class="${on?"on":""}${sTry===d?" try":""}" aria-label="${d.n}"><svg class="t" viewBox="-11 -17 86 88">${dressed({[d.s]:d.id})}</svg><span>${on?"Messo!":own?"È tuo":STAR(1)+d.c}</span></button>`}).join("");
+  $("shop").hidden=false}
+$("its").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=byId(b.dataset.i);
+  if(K.own[d.id]){sTry=null;K.wear[d.s]=K.wear[d.s]===d.id?null:d.id;save();paintM();play("open")}else{sTry=sTry===d?null:d;play("tap")}shop()});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sTab=b.dataset.s;sTry=null;play("tap");shop()}});
+$("sbuy").onclick=()=>{const d=sTry;if(!d||K.own[d.id]||wallet()<d.c)return;K.spent=(K.spent||0)+d.c;K.own[d.id]=1;K.wear[d.s]=d.id;sTry=null;save();paintM();shop();$("sn").textContent="È tuo! Come sto?";$("stars").textContent=wallet();play("sticker")};
+const openShop=()=>{sTry=null;shop();play("open")};
+$("arm").onclick=openShop;document.querySelector("#msg .uni").onclick=openShop;$("sclose").onclick=()=>{$("shop").hidden=true;play("tap")};
+// festa del campionato
+let chT=[],chOn=false,fwId=0;
+function fireworks(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("fw"),x=c.getContext("2d"),id=++fwId,d=Math.min(2,devicePixelRatio||1);let P=[],R=[],last=0,prev=performance.now();
+  const col=["#ffd43b","#ff6b9d","#6cc0ff","#8ce99a","#c49bff","#ff922b","#ffffff"];
+  (function f(t){if(id!==fwId)return;const w=innerWidth,h=innerHeight;if(c.width!==(w*d|0)||c.height!==(h*d|0)){c.width=w*d|0;c.height=h*d|0}
+    const dt=Math.min(.04,Math.max(0,(t-prev)/1000));prev=t;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+    if(t-last>330){last=t;R.push({x:w*(.12+Math.random()*.76),y:h,ty:h*(.1+Math.random()*.4),c:col[Math.random()*7|0]})}
+    R=R.filter(r=>{r.y-=h*1.1*dt;x.fillStyle=r.c;x.fillRect(r.x-2,r.y,4,16);if(r.y>r.ty)return true;
+      const N=90,v=Math.min(w,h)*.42;for(let i=0;i<N;i++){const a=i/N*6.283,s=v*[1,.68,.38][i%3]*(.85+Math.random()*.3);P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:i%3===1?"#fff":r.c})}play("boom");return false});
+    P=P.filter(p=>{p.l-=dt*.62;if(p.l<=0)return false;p.vx*=1-1.5*dt;p.vy=p.vy*(1-1.5*dt)+90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2+3.2*p.l,0,6.3);x.fill();return true});x.globalAlpha=1;
+    requestAnimationFrame(f)})(prev)}
+let chDemo=false;
+function champion(demo){
+  if(chOn)return;chOn=true;chDemo=!!demo;$("win").hidden=true;$("album").hidden=true;
+  const n=demo?(K.ch||0)+1:won3();$("chcup").innerHTML=cup(n,"cup");$("chs").textContent=n===1?"Hai completato tutti gli album!":`Hai vinto ${n} campionati!`;
+  $("ch1").hidden=false;$("ch2").hidden=true;$("champ").hidden=false;fireworks();play("champ");
+  chT=[setTimeout(()=>play("champ"),4200),setTimeout(()=>{$("ch1").hidden=true;$("ch2").hidden=false;play("open")},8500),setTimeout(()=>{if(chOn)fwId++;$("fw").getContext("2d").clearRect(0,0,9999,9999)},11500)];
+}
+$("chgo").onclick=()=>{chT.forEach(clearTimeout);fwId++;chOn=false;$("champ").hidden=true;
+  if(chDemo){draw();return}
+  K.ch=won3();save();newGame(K.n);play("whistle");mCheck()};
+const due=()=>won3()>(K.ch||0);
+let pg=0;
+function album(p){
+  const n=got(),cur=Math.floor(n/12);pg=Math.max(0,Math.min(cur+1,p));
+  const here=Math.max(0,Math.min(12,n-pg*12));
+  {const nx=RANK.find(r=>r[0]>K.stars);$("ar").textContent=`Grado: ${rk(K.stars)}`+(nx?` (${nx[1]} a ${nx[0]} stelle)`:"")}
+  $("an").textContent=albName(pg);$("ac").textContent=`Album ${pg+1}: ${here} su 12`;
+  $("ap").textContent=pg>cur?"Si apre quando finisci l'album prima!":here===12?"Album completo!":miss(n);
+  $("ag").innerHTML=[...Array(12)].map((_,j)=>{const k=pg*12+j;return `<div class="${k<n?ecl(k)+(k>=fresh?" nw":""):""}">${k<n?svg(k):"?"}</div>`}).join("");
+  $("aprev").disabled=pg===0;$("anext").disabled=pg>cur;
+  $("album").hidden=false;
+}
+$("coc").onclick=()=>{fresh=1e9;album(Math.max(0,Math.floor(got()/12)-1));play("open")};
+$("aprev").onclick=()=>{album(pg-1);play("tap")};$("anext").onclick=()=>{album(pg+1);play("tap")};
+B.addEventListener("pointerdown",e=>{const c=e.target.closest(".c");if(!c||K.won)return;const i=+c.dataset.i;
+  if(H&&H.i!==i)H=null;K.sel=i;
+  if(K.p[i])msg("Questo numero c'era già.");else if(K.v[i])msg("Questo l'hai già trovato tu!");else if(!H)msg("Che numero ci va?");
+  play("tap");draw()});
+// un conto per ogni aiuto; il secondo tocco, che rivela il numero, non ne chiede un altro
+$("hint").onclick=()=>{if(K.won||done())return;if(H)hint();else askSum()};
+$("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)put(+b.dataset.d)});
+document.querySelector(".size").addEventListener("click",e=>{const b=e.target.closest("button");if(b){newGame(+b.dataset.n);play("whistle")}});
+$("next").onclick=()=>{if(due())return champion();$("win").hidden=true;newGame(K.n);play("whistle");mCheck()};
+let fresh=1e9;
+$("alb").onclick=()=>{const n=got(),nw=n>K.vis;fresh=nw?K.vis:1e9;album(Math.floor((nw?n-1:n)/12));play(nw?"sticker":"open");K.vis=n;save();$("alb").classList.remove("nuovo")};
+const sndUI=()=>{$("snd").classList.toggle("off",!K.snd);$("snd").setAttribute("aria-pressed",K.snd)};sndUI();
+$("snd").onclick=()=>{K.snd=!K.snd;sndUI();save();if(K.snd)SND.ok()};$("aclose").onclick=()=>{$("album").hidden=true};
+
+function start(d){if(d&&d.K)K=d.K;paintM();if(!K.sol||K.won)newGame(K.n||4);else{build();if(done())win()};if(location.hash==="#prova")champion(1);else if(due())champion();else mission()}
+addEventListener("hashchange",()=>{if(location.hash==="#prova")champion(1)});
+window.claude?.hot?.snapshot(()=>({K}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
