@@ -74,6 +74,8 @@ main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px
 .tools .tool svg{width:28px;height:28px}
 .tools #hint{background:#ffd43b;color:#17324d}
 @media(max-width:520px){.wrap{width:min(94vw,calc(100dvh - 420px))}#pad .d{width:50px;height:58px;font-size:34px;border-radius:16px}#pad{gap:7px}.tools{gap:7px}.tools .tool{min-height:48px;font-size:17px;padding:0 13px}.size button{min-height:44px;font-size:17px;padding:0 14px}}
+.tools #alb.nuovo{animation:alb 1s ease-in-out infinite}@keyframes alb{0%,45%{background:#ff3d7f;color:#fff;transform:scale(1.07);box-shadow:0 5px 0 #0003,0 0 0 5px #ffd43b}60%,90%{background:var(--card);color:var(--ink);transform:none;box-shadow:0 5px 0 #0003,0 0 0 0 #ffd43b00}}
+.ag .nw{animation:pop .7s .25s 2 both;box-shadow:0 0 0 4px #ff3d7f}
 #coc{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;height:40px;padding:0 6px;color:#fff;font-weight:600}#coc[hidden]{display:none}#coc svg{width:32px;height:40px;filter:drop-shadow(0 2px 0 #0003)}
 #coc .new{animation:pop .8s .2s both}
 body.hc .wrap{width:min(94vw,calc(100dvh - 454px),640px)}
@@ -290,7 +292,7 @@ function draw(){
     el.classList.toggle("tint",H?tint.has(i):sel>=0&&!K.v[sel]&&i!==sel&&(G.r(i)===G.r(sel)||G.c(i)===G.c(sel)||G.b(i)===G.b(sel)));
     for(let d=1;d<=6;d++)el.classList.toggle("k"+d,v===d);
     el.textContent=v||""}
-  $("stars").textContent=K.stars;drawCoc();
+  $("stars").textContent=K.stars;drawCoc();if(K.vis===undefined||K.vis>got())K.vis=got();$("alb").classList.toggle("nuovo",got()>K.vis);
 }
 const done=()=>K.v.every((x,k)=>x===K.sol[k]);
 function cascade(list,c,step,ms){list.forEach((i,k)=>{const el=B.children[i];el.classList.remove(c);void el.offsetWidth;el.style.animationDelay=k*step+"ms";el.classList.add(c)});setTimeout(()=>list.forEach(i=>{const el=B.children[i];if(el){el.classList.remove(c);el.style.animationDelay=""}}),list.length*step+ms)}
@@ -385,11 +387,11 @@ function album(p){
   const here=Math.max(0,Math.min(12,n-pg*12));
   $("an").textContent=albName(pg);$("ac").textContent=`Album ${pg+1}: ${here} su 12`;
   $("ap").textContent=pg>cur?"Si apre quando finisci l'album prima!":here===12?"Album completo!":miss(n);
-  $("ag").innerHTML=[...Array(12)].map((_,j)=>{const k=pg*12+j;return `<div class="${k<n?ecl(k):""}">${k<n?svg(k):"?"}</div>`}).join("");
+  $("ag").innerHTML=[...Array(12)].map((_,j)=>{const k=pg*12+j;return `<div class="${k<n?ecl(k)+(k>=fresh?" nw":""):""}">${k<n?svg(k):"?"}</div>`}).join("");
   $("aprev").disabled=pg===0;$("anext").disabled=pg>cur;
   $("album").hidden=false;
 }
-$("coc").onclick=()=>{album(Math.max(0,Math.floor(got()/12)-1));play("open")};
+$("coc").onclick=()=>{fresh=1e9;album(Math.max(0,Math.floor(got()/12)-1));play("open")};
 $("aprev").onclick=()=>{album(pg-1);play("tap")};$("anext").onclick=()=>{album(pg+1);play("tap")};
 B.addEventListener("pointerdown",e=>{const c=e.target.closest(".c");if(!c||K.won)return;const i=+c.dataset.i;
   if(H&&H.i!==i)H=null;K.sel=i;
@@ -399,7 +401,8 @@ $("hint").onclick=hint;
 $("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)put(+b.dataset.d)});
 document.querySelector(".size").addEventListener("click",e=>{const b=e.target.closest("button");if(b)newGame(+b.dataset.n)});
 $("next").onclick=()=>{if(due())return champion();$("win").hidden=true;newGame(K.n);mCheck()};
-$("alb").onclick=()=>{album(Math.floor(got()/12));play("open")};
+let fresh=1e9;
+$("alb").onclick=()=>{const n=got(),nw=n>K.vis;fresh=nw?K.vis:1e9;album(Math.floor((nw?n-1:n)/12));play(nw?"sticker":"open");K.vis=n;save();$("alb").classList.remove("nuovo")};
 const sndUI=()=>{$("snd").classList.toggle("off",!K.snd);$("snd").setAttribute("aria-pressed",K.snd)};sndUI();
 $("snd").onclick=()=>{K.snd=!K.snd;sndUI();save();if(K.snd)SND.ok()};$("aclose").onclick=()=>{$("album").hidden=true};
 
